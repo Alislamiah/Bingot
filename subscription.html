@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050916">
+<title>Alislamiah One Sub — Bingot</title>
+<style>
+:root{
+  --bg:#050916;--panel:#0b1427;--line:#1b2c4b;--text:#f3f7ff;--muted:#91a4c4;
+  --blue:#3984ff;--cyan:#22d3ee;--purple:#a855f7;--green:#35d399;--gold:#fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% -15%,#102753 0,transparent 45%),var(--bg)}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+.header{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;
+  padding:14px clamp(14px,3vw,28px);background:#050916ee;backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.header .back{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--line);
+  background:#0c1830;color:#d9e8ff;font-size:18px;display:grid;place-items:center;
+}
+.header .title{font-weight:800;font-size:16px}
+.header .sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+.wrap{max-width:720px;margin:0 auto;padding:22px clamp(14px,3vw,28px) 50px}
+.hero{text-align:center;padding:10px 0 22px}
+.hero h1{
+  font-size:clamp(26px,5vw,34px);font-weight:850;
+  background:linear-gradient(90deg,#fff,#91c9ff,#a78bfa);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.6}
+
+.status-card{
+  background:linear-gradient(145deg,#0e1a30,#091222);
+  border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;
+}
+.status-card .label{font-size:12px;color:var(--muted);margin-bottom:8px}
+.status-card .value{font-size:15px;font-weight:700}
+.status-card.active .value{color:var(--green)}
+.status-card.inactive .value{color:var(--muted)}
+.status-card .meta{font-size:12px;color:var(--muted);margin-top:6px}
+
+.balance-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(120deg,#12213b,#0c1830);
+  border:1px solid #2a4570;border-radius:16px;padding:14px 16px;margin-bottom:22px;
+}
+.balance-bar .left strong{display:block;font-size:14px}
+.balance-bar .left span{font-size:12px;color:var(--muted)}
+.balance-bar .amount{font-size:20px;font-weight:800;color:var(--cyan)}
+.balance-bar a{
+  text-decoration:none;color:#111;font-weight:700;font-size:13px;
+  background:linear-gradient(135deg,#3478f6,#7549ef);
+  padding:10px 14px;border-radius:12px;white-space:nowrap;
+}
+
+.section-title{font-size:14px;color:var(--muted);margin:8px 0 12px;font-weight:650}
+
+.plans{display:grid;gap:16px}
+.plan{
+  background:linear-gradient(145deg,#0d192d,#091222);
+  border:1px solid var(--line);border-radius:20px;padding:20px 18px;transition:.2s;
+}
+.plan:hover{border-color:#3a5f94}
+.plan.featured{
+  border-color:#4c6fff88;
+  box-shadow:0 0 0 1px #4c6fff33,0 12px 40px #1a3a8a33;
+}
+.plan .head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.plan .medal{font-size:22px}
+.plan .name{font-size:20px;font-weight:850}
+.plan .storage{font-size:15px;color:var(--cyan);font-weight:700;margin:6px 0 12px}
+.plan .annual-note{font-size:12px;color:var(--muted);margin-bottom:14px}
+
+.table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:14px}
+.table th,.table td{padding:11px 10px;border-bottom:1px solid #15233a;text-align:right}
+.table th{color:var(--muted);font-weight:650;font-size:12px}
+.table td:last-child,.table th:last-child{text-align:left;font-weight:750;color:#e8f0ff}
+.table tr.selected td{background:#14305a66;color:#fff}
+.table tr{cursor:pointer}
+.table tr:hover td{background:#12284855}
+
+.duration-hint{font-size:12px;color:var(--muted);margin-bottom:12px}
+.btn-buy{
+  width:100%;padding:13px 14px;border:0;border-radius:13px;
+  font-weight:750;font-size:15px;color:#fff;
+  background:linear-gradient(135deg,#3478f6,#7549ef);
+  box-shadow:0 8px 25px #245ce633;
+}
+.plan.featured .btn-buy{background:linear-gradient(135deg,#22d3ee,#3984ff);color:#061018}
+
+.credit-note{
+  margin-top:22px;background:linear-gradient(145deg,#0d192d,#091222);
+  border:1px solid var(--line);border-radius:18px;padding:18px;
+}
+.credit-note h3{font-size:15px;margin-bottom:8px}
+.credit-note p{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:12px}
+.credit-note a{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+  font-weight:750;font-size:13px;padding:11px 16px;border-radius:12px;margin:4px 4px 0 0;
+}
+.credit-note a.settings{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#061018}
+.credit-note a.wallet{background:linear-gradient(135deg,#3478f6,#7549ef);color:#fff}
+
+.toast-wrap{position:fixed;z-index:10000;bottom:22px;left:18px;display:grid;gap:8px}
+.toast{
+  background:#132541;border:1px solid #2b4b78;color:#eff6ff;
+  border-radius:13px;padding:12px 16px;box-shadow:0 10px 30px #0005;
+  max-width:min(90vw,370px);animation:in .2s;
+}
+.toast.error{border-color:#8b3d53;color:#fecdd3}
+.toast.success{border-color:#1f6b4a;color:#bbf7d0}
+@keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.message{
+  margin:12px 0 0;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;display:none;
+}
+.message.show{display:block}
+.message.error{background:#2a1520;border:1px solid #7f2d44;color:#fecdd3}
+.message.success{background:#0f2a22;border:1px solid #1f6b4a;color:#bbf7d0}
+.message.info{background:#12213b;border:1px solid #2a4570;color:#cfe0ff}
+</style>
+</head>
+<body>
+  <header class="header">
+    <button class="back" id="backBtn" type="button" title="رجوع">←</button>
+    <div>
+      <div class="title">Alislamiah One Sub</div>
+      <div class="sub">Bingot · مساحة تخزين سحابية</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <h1>Alislamiah One Sub</h1>
+      <p>محفظة واحدة · مدد مرنة · نظام إيكولوجي واحد</p>
+    </div>
+
+    <div class="status-card inactive" id="statusCard">
+      <div class="label">حالة اشتراكك في Bingot</div>
+      <div class="value" id="statusValue">جارٍ التحقق...</div>
+      <div class="meta" id="statusMeta"></div>
+    </div>
+
+    <div class="balance-bar">
+      <div class="left">
+        <strong>رصيد Alislamiah Credit 💳</strong>
+        <span>يُخصم تلقائياً عند الاشتراك</span>
+      </div>
+      <div class="amount" id="balanceAmount">—</div>
+      <a href="https://alislamiah.github.io/Alislamiah-Credit-card" target="_blank" rel="noopener">فتح المحفظة</a>
+    </div>
+
+    <div class="section-title">اختر الباقة ومدة الاشتراك</div>
+
+    <div class="plans">
+      <article class="plan" id="plan-plus" data-plan="plus" data-gb="12">
+        <div class="head"><span class="medal">🥉</span><div class="name">1. Bingot Plus</div></div>
+        <div class="storage">سعة التخزين: 12 GB</div>
+        <div class="annual-note">السعر السنوي: 12 دولاراً فقط</div>
+        <table class="table" id="table-plus">
+          <thead><tr><th>مدة الاشتراك</th><th>السعر</th></tr></thead>
+          <tbody>
+            <tr data-months="3" data-price="2"><td>3 أشهر</td><td>2$</td></tr>
+            <tr data-months="6" data-price="4"><td>6 أشهر</td><td>4$</td></tr>
+            <tr data-months="9" data-price="8"><td>9 أشهر</td><td>8$</td></tr>
+            <tr data-months="12" data-price="12" class="selected"><td>عام كامل</td><td>12$</td></tr>
+          </tbody>
+        </table>
+        <div class="duration-hint" id="hint-plus">المحدد: عام كامل · 12$</div>
+        <button type="button" class="btn-buy" data-plan="plus">اشتراك الآن · $12</button>
+      </article>
+
+      <article class="plan featured" id="plan-pro" data-plan="pro" data-gb="24">
+        <div class="head"><span class="medal">🥈</span><div class="name">2. Bingot Pro</div></div>
+        <div class="storage">سعة التخزين: 24 GB</div>
+        <div class="annual-note">السعر السنوي: 30 دولاراً</div>
+        <table class="table" id="table-pro">
+          <thead><tr><th>مدة الاشتراك</th><th>السعر</th></tr></thead>
+          <tbody>
+            <tr data-months="2" data-price="3"><td>شهران</td><td>3$</td></tr>
+            <tr data-months="4" data-price="6"><td>4 أشهر</td><td>6$</td></tr>
+            <tr data-months="6" data-price="12"><td>6 أشهر</td><td>12$</td></tr>
+            <tr data-months="9" data-price="24"><td>9 أشهر</td><td>24$</td></tr>
+            <tr data-months="12" data-price="30" class="selected"><td>عام كامل</td><td>30$</td></tr>
+          </tbody>
+        </table>
+        <div class="duration-hint" id="hint-pro">المحدد: عام كامل · 30$</div>
+        <button type="button" class="btn-buy" data-plan="pro">اشتراك الآن · $30</button>
+      </article>
+
+      <article class="plan" id="plan-extra" data-plan="extra" data-gb="48">
+        <div class="head"><span class="medal">💎</span><div class="name">3. Bingot Extra</div></div>
+        <div class="storage">سعة التخزين: 48 GB</div>
+        <div class="annual-note">السعر السنوي: 64 دولاراً</div>
+        <table class="table" id="table-extra">
+          <thead><tr><th>مدة الاشتراك</th><th>السعر</th></tr></thead>
+          <tbody>
+            <tr data-months="1" data-price="2"><td>شهر واحد</td><td>2$</td></tr>
+            <tr data-months="2" data-price="4"><td>شهران</td><td>4$</td></tr>
+            <tr data-months="3" data-price="8"><td>3 أشهر</td><td>8$</td></tr>
+            <tr data-months="4" data-price="16"><td>4 أشهر</td><td>16$</td></tr>
+            <tr data-months="5" data-price="32"><td>5 أشهر</td><td>32$</td></tr>
+            <tr data-months="12" data-price="64" class="selected"><td>عام كامل</td><td>64$</td></tr>
+          </tbody>
+        </table>
+        <div class="duration-hint" id="hint-extra">المحدد: عام كامل · 64$</div>
+        <button type="button" class="btn-buy" data-plan="extra">اشتراك الآن · $64</button>
+      </article>
+    </div>
+
+    <div class="message" id="msg"></div>
+
+    <div class="credit-note">
+      <h3>Alislamiah Credit 💳</h3>
+      <p>يتم الدفع مباشرة من محفظتك في Alislamiah Credit. اختر المدة ثم اضغط «اشتراك الآن» ليُخصم المبلغ ويُفعَّل الاشتراك تلقائياً.</p>
+      <a class="settings" href="https://alislamiah.github.io/Alislamiah-AI/Settings" target="_blank" rel="noopener">الإعدادات · Alislamiah AI</a>
+      <a class="wallet" href="https://alislamiah.github.io/Alislamiah-Credit-card" target="_blank" rel="noopener">Alislamiah Credit Card</a>
+    </div>
+  </main>
+
+  <div class="toast-wrap" id="toasts"></div>
+
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, runTransaction,
+  collection, serverTimestamp, Timestamp
+} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+  authDomain: "alislamiah-ai-34202.firebaseapp.com",
+  projectId: "alislamiah-ai-34202",
+  storageBucket: "alislamiah-ai-34202.firebasestorage.app",
+  messagingSenderId: "683051452829",
+  appId: "1:683051452829:web:e96e40422c7f31e563c774",
+  measurementId: "G-LFQLND010S"
+};
+
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const PLAN_META = {
+  plus:  { id: "plus",  name: "Bingot Plus",  gb: 12 },
+  pro:   { id: "pro",   name: "Bingot Pro",   gb: 24 },
+  extra: { id: "extra", name: "Bingot Extra", gb: 48 }
+};
+
+const selected = {
+  plus:  { months: 12, price: 12 },
+  pro:   { months: 12, price: 30 },
+  extra: { months: 12, price: 64 }
+};
+
+let currentUser = null;
+let currentBalance = null;
+let currentSub = null;
+const $ = (s) => document.querySelector(s);
+
+function toast(text, type = "info") {
+  const wrap = $("#toasts");
+  const el = document.createElement("div");
+  el.className = "toast" + (type === "error" ? " error" : type === "success" ? " success" : "");
+  el.textContent = text;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+function showMsg(text, type) {
+  const m = $("#msg");
+  if (!text) { m.className = "message"; m.textContent = ""; return; }
+  m.className = "message show " + (type || "info");
+  m.textContent = text;
+}
+function setButtonsDisabled(disabled) {
+  document.querySelectorAll(".btn-buy").forEach((b) => (b.disabled = disabled));
+}
+function monthsLabel(m) {
+  if (m === 1) return "شهر واحد";
+  if (m === 2) return "شهران";
+  if (m === 12) return "عام كامل";
+  return m + " أشهر";
+}
+function updateHint(planKey) {
+  const s = selected[planKey];
+  const el = $("#hint-" + planKey);
+  if (el && s) el.textContent = "المحدد: " + monthsLabel(s.months) + " · " + s.price + "$";
+  const btn = document.querySelector('.btn-buy[data-plan="' + planKey + '"]');
+  if (btn && s) btn.textContent = "اشتراك الآن · $" + s.price;
+}
+function bindTables() {
+  ["plus", "pro", "extra"].forEach((planKey) => {
+    const table = $("#table-" + planKey);
+    if (!table) return;
+    table.querySelectorAll("tbody tr").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        table.querySelectorAll("tr").forEach((r) => r.classList.remove("selected"));
+        tr.classList.add("selected");
+        selected[planKey] = { months: Number(tr.dataset.months), price: Number(tr.dataset.price) };
+        updateHint(planKey);
+      });
+    });
+    updateHint(planKey);
+  });
+}
+function renderBalance() {
+  $("#balanceAmount").textContent = currentBalance == null ? "—" : "$" + Number(currentBalance).toFixed(2);
+}
+function renderStatus() {
+  const card = $("#statusCard"), value = $("#statusValue"), meta = $("#statusMeta");
+  if (!currentUser) {
+    card.className = "status-card inactive";
+    value.textContent = "يرجى تسجيل الدخول أولاً";
+    meta.textContent = "سجّل الدخول من Alislamiah AI ثم ارجع هنا.";
+    return;
+  }
+  if (!currentSub || !currentSub.plan) {
+    card.className = "status-card inactive";
+    value.textContent = "لا يوجد اشتراك نشط — الخطة المجانية 8 GB";
+    meta.textContent = "اختر باقة ومدة من الأسفل للترقية.";
+    return;
+  }
+  const plan = PLAN_META[currentSub.plan] || { name: currentSub.planName || currentSub.plan, gb: currentSub.storageGB };
+  const exp = currentSub.expiresAt?.toDate ? currentSub.expiresAt.toDate() : (currentSub.expiresAt ? new Date(currentSub.expiresAt) : null);
+  const months = currentSub.months || null;
+  card.className = "status-card active";
+  value.textContent = (plan.name || "Bingot") + " · " + (plan.gb || currentSub.storageGB || "?") + " GB";
+  meta.textContent = (months ? "المدة: " + monthsLabel(months) + " · " : "") + (exp ? "ينتهي: " + exp.toLocaleDateString("ar-SA") + " · " : "") + "الحالة: " + (currentSub.status || "active");
+}
+async function loadAccount() {
+  if (!currentUser) {
+    currentBalance = null; currentSub = null;
+    renderBalance(); renderStatus(); setButtonsDisabled(true); return;
+  }
+  try {
+    const accountSnap = await getDoc(doc(db, "accounts", currentUser.uid));
+    currentBalance = accountSnap.exists() ? Number(accountSnap.data().balance || 0) : 0;
+    const subSnap = await getDoc(doc(db, "accounts", currentUser.uid, "subscriptions", "bingot"));
+    currentSub = subSnap.exists() ? subSnap.data() : null;
+    renderBalance(); renderStatus(); setButtonsDisabled(false);
+  } catch (e) {
+    console.error(e);
+    toast("تعذر قراءة المحفظة أو الاشتراك", "error");
+    showMsg("تعذر قراءة بيانات الحساب. تأكد من تسجيل الدخول.", "error");
+    setButtonsDisabled(true);
+  }
+}
+async function subscribe(planKey) {
+  const meta = PLAN_META[planKey];
+  const choice = selected[planKey];
+  if (!meta || !choice) return;
+  if (!currentUser) {
+    toast("سجّل الدخول أولاً", "error");
+    showMsg("يرجى تسجيل الدخول في Alislamiah AI ثم العودة لهذه الصفحة.", "error");
+    return;
+  }
+  const amount = choice.price, months = choice.months;
+  setButtonsDisabled(true);
+  showMsg("جاري خصم $" + amount + " وتفعيل الاشتراك لمدة " + monthsLabel(months) + "...", "info");
+  try {
+    const result = await runTransaction(db, async (tx) => {
+      const accountRef = doc(db, "accounts", currentUser.uid);
+      const accountSnap = await tx.get(accountRef);
+      if (!accountSnap.exists()) throw new Error("لا توجد محفظة Alislamiah Credit. افتح Credit Card وأنشئ حساباً أولاً.");
+      const account = accountSnap.data();
+      const balance = Number(account.balance || 0);
+      if (balance < amount) throw new Error("رصيد غير كافٍ. الرصيد: $" + balance.toFixed(2) + " — المطلوب: $" + amount);
+      tx.update(accountRef, { balance: Number((balance - amount).toFixed(2)), updatedAt: serverTimestamp() });
+      const txRef = doc(collection(accountRef, "transactions"));
+      tx.set(txRef, {
+        type: "expense", amount, currency: account.currency || "USD",
+        title: "Bingot — " + meta.name + " (" + monthsLabel(months) + ")",
+        plan: meta.id, product: "bingot", storageGB: meta.gb, months, createdAt: serverTimestamp()
+      });
+      const expiresAt = Timestamp.fromDate(new Date(Date.now() + months * 30 * 24 * 60 * 60 * 1000));
+      tx.set(doc(accountRef, "subscriptions", "bingot"), {
+        plan: meta.id, planName: meta.name, storageGB: meta.gb, price: amount, months,
+        status: "active", product: "bingot", purchasedAt: serverTimestamp(), expiresAt, updatedAt: serverTimestamp()
+      }, { merge: true });
+      tx.set(doc(db, "users", currentUser.uid, "meta", "bingot"), {
+        plan: meta.id, planName: meta.name, storageGB: meta.gb, months,
+        status: "active", expiresAt, updatedAt: serverTimestamp()
+      }, { merge: true });
+      return { transactionId: txRef.id, storageGB: meta.gb, planName: meta.name, months };
+    });
+    showMsg("✓ تم تفعيل " + result.planName + " (" + result.storageGB + " GB) لمدة " + monthsLabel(result.months) + ". رقم العملية: " + result.transactionId, "success");
+    toast("تم تفعيل الاشتراك بنجاح", "success");
+    await loadAccount();
+  } catch (e) {
+    console.error(e);
+    const msg = e.message || "فشل الاشتراك";
+    showMsg(msg, "error"); toast(msg, "error"); setButtonsDisabled(false);
+  }
+}
+
+$("#backBtn").onclick = () => { if (history.length > 1) history.back(); else location.href = "index.html"; };
+document.querySelectorAll(".btn-buy").forEach((btn) => btn.addEventListener("click", () => subscribe(btn.getAttribute("data-plan"))));
+bindTables();
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  if (!user) {
+    currentBalance = null; currentSub = null;
+    renderBalance(); renderStatus(); setButtonsDisabled(true);
+    showMsg("سجّل الدخول من Alislamiah AI لاستخدام المحفظة والاشتراك.", "info");
+    return;
+  }
+  showMsg(""); await loadAccount();
+});
+</script>
+</body>
+</html>

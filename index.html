@@ -108,7 +108,7 @@
     <button class="navbtn" data-view="account"><span class="ni">◉</span><span data-i18n="account">الحساب</span></button>
     <a class="navbtn ai-navbtn" href="https://Alislamiah.github.io/Gemalot/" style="text-decoration:none"><span class="ai-star">✦</span><span>نجمة الذكاء الاصطناعي · Gemalot</span></a>
     <div class="side-sep"></div>
-    <div class="storage-mini"><div class="row"><strong data-i18n="storage">مساحة التخزين</strong><span class="grow"></span><span class="small muted" id="sidePct">0%</span></div><div class="line"><i id="sideBar"></i></div><div class="small muted"><span id="sideUsed">0 B</span> / <span id="sideTotal">4 GB</span></div></div>
+    <div class="storage-mini"><div class="row"><strong data-i18n="storage">مساحة التخزين</strong><span class="grow"></span><span class="small muted" id="sidePct">0%</span></div><div class="line"><i id="sideBar"></i></div><div class="small muted"><span id="sideUsed">0 B</span> / <span id="sideTotal">8 GB</span></div></div>
   </aside>
 
   <main class="content">
@@ -121,7 +121,7 @@
       <div class="stats">
         <div class="stat"><div class="stat-icon">▤</div><div class="value" id="statFiles">0</div><div class="desc" data-i18n="totalFiles">إجمالي الملفات</div></div>
         <div class="stat"><div class="stat-icon">◫</div><div class="value" id="statUsed">0 B</div><div class="desc" data-i18n="spaceUsed">المساحة المستخدمة</div></div>
-        <div class="stat"><div class="stat-icon">◈</div><div class="value" id="statFree">4 GB</div><div class="desc" data-i18n="spaceLeft">المساحة المتبقية</div></div>
+        <div class="stat"><div class="stat-icon">◈</div><div class="value" id="statFree">8 GB</div><div class="desc" data-i18n="spaceLeft">المساحة المتبقية</div></div>
       </div>
       <div class="section-head"><div><h2 data-i18n="quickActions">إجراءات سريعة</h2><p data-i18n="quickDesc">ابدأ بإدارة ملفاتك</p></div></div>
       <div class="quick-grid">
@@ -151,7 +151,7 @@
         <div class="settings-row"><div><strong data-i18n="introSetting">شاشة الترحيب</strong><small data-i18n="introSettingSub">عرض الحركة عند فتح الصفحة</small></div><label class="row"><input type="checkbox" id="introToggle" checked><span data-i18n="enabled">مفعّلة</span></label></div>
       </div>
       <div class="panel"><h3 data-i18n="storageManagement">إدارة التخزين</h3><p class="sub" data-i18n="storageManageSub">راجع المساحة المستخدمة والملفات المحفوظة.</p>
-        <div class="settings-row"><div><strong data-i18n="usedSpace">المساحة المستخدمة</strong><small id="settingsUsed">0 B</small></div><strong id="settingsTotal">4 GB</strong></div>
+        <div class="settings-row"><div><strong data-i18n="usedSpace">المساحة المستخدمة</strong><small id="settingsUsed">0 B</small></div><strong id="settingsTotal">8 GB</strong></div>
         <div class="progress"><span id="settingsProgress"></span></div>
         <div class="settings-row"><div><strong data-i18n="exportBackup">تصدير قائمة الملفات</strong><small data-i18n="exportSub">تنزيل ملف JSON بأسماء الملفات وتفاصيلها.</small></div><button class="btn" id="exportBtn" data-i18n="export">تصدير</button></div>
         <div class="settings-row"><div><strong data-i18n="clearFiles">حذف جميع الملفات</strong><small data-i18n="clearSub">احذف الملفات المحفوظة في هذه المساحة.</small></div><button class="btn danger" id="clearFilesBtn" data-i18n="deleteAll">حذف الكل</button></div>
@@ -182,7 +182,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-storage.js";
 
 const firebaseConfig = {
@@ -207,6 +207,13 @@ let files = [];
 let profile = null;
 let currentUser = null;
 let language = localStorage.getItem('eisen_language') || 'ar';
+const FREE_GB = 8;
+const FREE_LIMIT = FREE_GB * 1024 * 1024 * 1024; // 8 GB free default
+let storageLimitBytes = FREE_LIMIT;
+let currentPlanName = 'Free';
+let currentPlanGB = FREE_GB;
+
+
 
 const i18n = {
 ar:{home:'الرئيسية',myFiles:'ملفاتي',recent:'الأخيرة',starred:'المفضلة',settings:'الإعدادات',account:'الحساب',storage:'مساحة التخزين',searchPlaceholder:'ابحث عن ملف أو مجلد...',welcomeTitle:'كل ملفاتك، في مكان واحد.',welcomeText:'مساحة منظمة لملفاتك المهمة، مع أدوات بسيطة للوصول إليها وإدارتها.',uploadFile:'رفع ملف',browseFiles:'استعراض الملفات',totalFiles:'إجمالي الملفات',spaceUsed:'المساحة المستخدمة',spaceLeft:'المساحة المتبقية',quickActions:'إجراءات سريعة',quickDesc:'ابدأ بإدارة ملفاتك',uploadDesc:'أضف ملفات جديدة',newFolder:'مجلد جديد',folderDesc:'رتّب ملفاتك',starDesc:'ملفاتك المهمة',settingsDesc:'خصص تجربتك',recentFiles:'الملفات الأخيرة',recentDesc:'آخر ما أضفته',viewAll:'عرض الكل ←',emptyTitle:'مساحتك جاهزة',emptyText:'ارفع أول ملف لتبدأ تنظيم ملفاتك هنا.',uploadFirst:'رفع أول ملف',filesDesc:'كل ملفاتك ومجلداتك في مكان واحد',dropTitle:'أضف ملفاتك بسهولة',dropText:'اختر الملفات من جهازك أو اسحبها إلى هذه المنطقة.',chooseFiles:'اختيار الملفات',filterFiles:'تصفية الملفات...',allTypes:'كل الأنواع',images:'صور',videos:'فيديو',audio:'صوت',documents:'مستندات',other:'أخرى',noFiles:'لا توجد ملفات بعد',noFilesDesc:'ارفع ملفًا أو أنشئ مجلدًا جديدًا.',nothingRecent:'لا توجد ملفات حديثة',noStarred:'لا توجد ملفات مفضلة',settingsSubtitle:'إدارة تفضيلات التطبيق',appearance:'المظهر واللغة',appearanceSub:'اختر اللغة المناسبة لك.',language:'لغة التطبيق',languageSub:'تغيير لغة الواجهة',introSetting:'شاشة الترحيب',introSettingSub:'إظهار الحركة عند فتح الصفحة',enabled:'مفعّل',storageManagement:'إدارة التخزين',storageManageSub:'راجع المساحة المستخدمة والملفات المحفوظة.',usedSpace:'المساحة المستخدمة',exportBackup:'تصدير قائمة الملفات',exportSub:'تنزيل ملف JSON بأسماء الملفات وتفاصيلها.',export:'تصدير',clearFiles:'حذف كل الملفات',clearSub:'إزالة الملفات المحفوظة في هذه المساحة.',deleteAll:'حذف الكل',about:'حول Eisen Cloud',aboutText:'ملفاتك في تجربة بسيطة ومنظمة.',accountSubtitle:'معلومات الملف الشخصي',editProfile:'تعديل الملف',accountAccess:'الوصول للحساب',accountAccessSub:'أنشئ ملفًا شخصيًا لعرض تفاصيلك في هذه التجربة.',profileStatus:'حالة الحساب',guestMode:'لم يتم تسجيل الدخول',signIn:'تسجيل الدخول',privacy:'الخصوصية',privacyText:'لا تشارك جهازك أو بيانات الدخول مع الآخرين.',signOut:'تسجيل الخروج',confirm:'تأكيد',cancel:'إلغاء',name:'الاسم',email:'البريد الإلكتروني',save:'حفظ',uploadError:'حدث خطأ أثناء العملية',deletedAll:'تم حذف كل الملفات',introAgain:'سيتم تطبيق الإعداد في المرة القادمة',profileSaved:'تم حفظ الملف الشخصي',noFilesToExport:'لا توجد ملفات للتصدير',exportDone:'تم التصدير',enterName:'أدخل الاسم',enterEmail:'أدخل البريد',signOutConfirm:'هل تريد تسجيل الخروج؟',confirmClear:'هل أنت متأكد من حذف كل الملفات؟',loginRequired:'يجب تسجيل الدخول أولاً',goLogin:'الذهاب لتسجيل الدخول',uploading:'جاري الرفع...',folderCreated:'تم إنشاء المجلد',fileUploaded:'تم رفع الملف',deleted:'تم الحذف',starred:'تمت الإضافة للمفضلة',unstarred:'تمت الإزالة من المفضلة'},
@@ -233,12 +240,33 @@ function fileIcon(f){if(f.isFolder)return '📁';const t=(f.type||'').toLowerCas
 function filteredFiles(){const q=($('#fileSearch')?.value||'').toLowerCase();const type=$('#typeFilter')?.value||'all';return files.filter(f=>{if(f.isFolder)return !q||f.name.toLowerCase().includes(q);if(type==='images'&&!(f.type||'').startsWith('image'))return false;if(type==='videos'&&!(f.type||'').startsWith('video'))return false;if(type==='audio'&&!(f.type||'').startsWith('audio'))return false;if(type==='documents'&&!/(pdf|doc|sheet|text|plain)/.test(f.type||''))return false;if(type==='other'&&/(image|video|audio|pdf|doc|sheet|text|plain)/.test(f.type||''))return false;return !q||f.name.toLowerCase().includes(q)})}
 function go(view){$$('.view').forEach(v=>v.classList.remove('active'));const el=$('#view-'+view);if(el)el.classList.add('active');$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$$('.bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));renderAll()}
 function fillGrid(sel,list,emptySel){const grid=$(sel);if(!grid)return;grid.innerHTML='';if(!list.length){$(emptySel)?.classList.remove('hidden');return}$(emptySel)?.classList.add('hidden');list.forEach(f=>{const card=document.createElement('div');card.className='file-card'+(f.isFolder?' file-folder':'');const preview=document.createElement('div');preview.className='file-preview';if(f.url&&(f.type||'').startsWith('image')){const img=document.createElement('img');img.src=f.url;img.alt='';preview.appendChild(img)}else preview.textContent=fileIcon(f);const name=document.createElement('div');name.className='file-name';name.textContent=f.name;const meta=document.createElement('div');meta.className='file-meta';meta.textContent=f.isFolder?'Folder':formatSize(f.size);const actions=document.createElement('div');actions.className='file-actions';const starBtn=document.createElement('button');starBtn.className='btn';starBtn.textContent=f.starred?'★':'☆';starBtn.onclick=e=>{e.stopPropagation();toggleStar(f)};const delBtn=document.createElement('button');delBtn.className='btn danger';delBtn.textContent='🗑';delBtn.onclick=e=>{e.stopPropagation();deleteFile(f)};if(f.url&&!f.isFolder){const openBtn=document.createElement('button');openBtn.className='btn';openBtn.textContent='↗';openBtn.onclick=e=>{e.stopPropagation();window.open(f.url,'_blank')};actions.append(openBtn)}actions.append(starBtn,delBtn);card.append(preview,name,meta,actions);grid.appendChild(card)})}
+function getUsedBytes(){
+  return files.reduce((s,f)=>s+(f.size||0),0);
+}
+function isOverLimit(extra=0){
+  return getUsedBytes() + extra > storageLimitBytes;
+}
+function showUpgrade(){
+  toast('Upgrade for more upload', true);
+  setTimeout(()=>{ window.location.href = 'subscription.html'; }, 1200);
+}
 function renderAll(){
   const total=files.filter(f=>!f.isFolder).length;
-  const used=files.reduce((s,f)=>s+(f.size||0),0);
+  const used=getUsedBytes();
+  const limit=storageLimitBytes || FREE_LIMIT;
+  const free=Math.max(0, limit - used);
+  const pct=Math.min(100, Math.round((used / limit) * 100));
+  const limitLabel = currentPlanGB + ' GB';
   const totalEl=$('#statFiles');if(totalEl)totalEl.textContent=total;
   const usedEl=$('#statUsed');if(usedEl)usedEl.textContent=formatSize(used);
-  const leftEl=$('#statFree');if(leftEl)leftEl.textContent='∞';
+  const leftEl=$('#statFree');if(leftEl)leftEl.textContent=formatSize(free);
+  const sideUsed=$('#sideUsed');if(sideUsed)sideUsed.textContent=formatSize(used);
+  const sideTotal=$('#sideTotal');if(sideTotal)sideTotal.textContent=limitLabel;
+  const sidePct=$('#sidePct');if(sidePct)sidePct.textContent=pct+'%';
+  const sideBar=$('#sideBar');if(sideBar)sideBar.style.width=pct+'%';
+  const settingsUsed=$('#settingsUsed');if(settingsUsed)settingsUsed.textContent=formatSize(used);
+  const settingsTotal=$('#settingsTotal');if(settingsTotal)settingsTotal.textContent=limitLabel + (currentPlanName ? ' · ' + currentPlanName : '');
+
   fillGrid('#recentGrid',files.filter(f=>!f.isFolder).slice(0,8),'#homeEmpty');
   fillGrid('#fileGrid',filteredFiles(),'#filesEmpty');
   // starred view may use same grid pattern if present;
@@ -250,8 +278,50 @@ function renderAll(){
   const status=$('#profileStatus');if(status)status.textContent=currentUser? (profile?.email||'Signed in') : t('guestMode');
 }
 
+async function loadSubscription(){
+  // Default free tier
+  storageLimitBytes = FREE_LIMIT;
+  currentPlanName = 'Free';
+  currentPlanGB = FREE_GB;
+  if(!currentUser) return;
+  try{
+    // 1) Preferred: users/{uid}/meta/bingot (written by subscription page)
+    const metaSnap = await getDoc(doc(db,'users',currentUser.uid,'meta','bingot'));
+    if(metaSnap.exists()){
+      const d = metaSnap.data();
+      const status = (d.status||'active').toLowerCase();
+      const gb = Number(d.storageGB||0);
+      const exp = d.expiresAt?.toDate ? d.expiresAt.toDate() : (d.expiresAt ? new Date(d.expiresAt) : null);
+      const valid = status === 'active' && gb > 0 && (!exp || exp.getTime() > Date.now());
+      if(valid){
+        currentPlanGB = gb;
+        currentPlanName = d.plan || d.planName || ('Plan '+gb+'GB');
+        storageLimitBytes = gb * 1024 * 1024 * 1024;
+        return;
+      }
+    }
+    // 2) Fallback: accounts/{uid}/subscriptions/bingot
+    const subSnap = await getDoc(doc(db,'accounts',currentUser.uid,'subscriptions','bingot'));
+    if(subSnap.exists()){
+      const d = subSnap.data();
+      const status = (d.status||'active').toLowerCase();
+      const gb = Number(d.storageGB||0);
+      const exp = d.expiresAt?.toDate ? d.expiresAt.toDate() : (d.expiresAt ? new Date(d.expiresAt) : null);
+      const valid = status === 'active' && gb > 0 && (!exp || exp.getTime() > Date.now());
+      if(valid){
+        currentPlanGB = gb;
+        currentPlanName = d.planName || d.plan || ('Plan '+gb+'GB');
+        storageLimitBytes = gb * 1024 * 1024 * 1024;
+      }
+    }
+  }catch(e){
+    console.error('loadSubscription', e);
+  }
+}
 async function loadFiles(){
-  if(!currentUser){files=[];renderAll();return}
+  if(!currentUser){files=[];storageLimitBytes=FREE_LIMIT;currentPlanGB=FREE_GB;currentPlanName='Free';renderAll();return}
+  await loadSubscription();
+
   try{
     const qy=query(collection(db,'users',currentUser.uid,'files'),orderBy('createdAt','desc'));
     const snap=await getDocs(qy);
@@ -270,8 +340,18 @@ async function uploadFiles(fileList){
   if(!currentUser){toast(t('loginRequired'),true);return}
   const arr=[...fileList];
   if(!arr.length)return;
+  const incoming = arr.reduce((s,f)=>s+(f.size||0),0);
+  if(isOverLimit(incoming)){
+    showUpgrade();
+    return;
+  }
   toast(t('uploading'));
   for(const file of arr){
+    if(isOverLimit(file.size||0)){
+      showUpgrade();
+      break;
+    }
+
     try{
       const id=crypto.randomUUID();
       const storageRef=ref(storage,`users/${currentUser.uid}/files/${id}_${file.name}`);
@@ -359,6 +439,10 @@ function exportList(){
 
 function chooseUpload(){
   if(!currentUser){toast(t('loginRequired'),true);return}
+  if(isOverLimit()){
+    showUpgrade();
+    return;
+  }
   $('#filePicker').click();
 }
 
