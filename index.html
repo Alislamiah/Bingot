@@ -179,11 +179,97 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 <div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="modalBody"></div><div class="modal-actions" id="modalActions"></div></div></div>
 
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const DB_NAME='eisen_cloud_storage_db_v1', STORE='files';
+const FREE_GB = 8;
+const FREE_QUOTA = FREE_GB * 1024 * 1024 * 1024;
+let DEFAULT_QUOTA = FREE_QUOTA; // dynamic: free 8GB or paid plan from Firestore
+let currentPlanName = 'Free';
+let currentPlanGB = FREE_GB;
+let firebaseUser = null;
+window.__setBingotQuota = function(gb, name){
+  currentPlanGB = Number(gb) || FREE_GB;
+  currentPlanName = name || 'Free';
+  DEFAULT_QUOTA = currentPlanGB * 1024 * 1024 * 1024;
+  try{ renderAll(); }catch(e){}
+};
+
+let db=null, files=[], currentView='home', profile=JSON.parse(localStorage.getItem('eisen_profile_v1')||'null'), language=localStorage.getItem('eisen_language')||'ar';
+const translations={
+ar:{home:'الرئيسية',myFiles:'ملفاتي',recent:'الأخيرة',starred:'المفضلة',settings:'الإعدادات',account:'الحساب',storage:'مساحة التخزين',searchPlaceholder:'ابحث عن ملف أو مجلد...',welcomeTitle:'كل ملفاتك، في مكان واحد.',welcomeText:'مساحة منظمة لملفاتك المهمة، مع أدوات بسيطة للوصول إليها وإدارتها.',uploadFile:'رفع ملف',browseFiles:'استعراض الملفات',totalFiles:'إجمالي الملفات',spaceUsed:'المساحة المستخدمة',spaceLeft:'المساحة المتبقية',quickActions:'إجراءات سريعة',quickDesc:'ابدأ بإدارة ملفاتك',uploadDesc:'أضف ملفات جديدة',newFolder:'مجلد جديد',folderDesc:'رتّب ملفاتك',starDesc:'ملفاتك المهمة',settingsDesc:'خصّص تجربتك',recentFiles:'الملفات الأخيرة',recentDesc:'آخر الملفات التي أضفتها',viewAll:'عرض الكل ←',emptyTitle:'مساحتك جاهزة',emptyText:'ارفع أول ملف لتبدأ تنظيم ملفاتك هنا.',uploadFirst:'رفع أول ملف',filesDesc:'كل ملفاتك ومجلداتك في مكان واحد',dropTitle:'أضف ملفاتك بسهولة',dropText:'اختر الملفات من جهازك أو اسحبها إلى هذه المنطقة.',chooseFiles:'اختيار الملفات',filterFiles:'تصفية الملفات...',allTypes:'كل الأنواع',images:'صور',videos:'فيديو',audio:'صوت',documents:'مستندات',other:'أخرى',noFiles:'لا توجد ملفات بعد',noFilesDesc:'ارفع ملفًا أو أنشئ مجلدًا جديدًا.',nothingRecent:'لا توجد ملفات حديثة',noStarred:'لم تضف ملفات للمفضلة',settingsSubtitle:'إدارة تفضيلات التطبيق',appearance:'المظهر واللغة',appearanceSub:'اختر اللغة التي تناسبك.',language:'لغة التطبيق',languageSub:'تغيير لغة الواجهة بالكامل',introSetting:'شاشة الترحيب',introSettingSub:'عرض الحركة عند فتح الصفحة',enabled:'مفعّلة',storageManagement:'إدارة التخزين',storageManageSub:'راجع المساحة المستخدمة والملفات المحفوظة.',usedSpace:'المساحة المستخدمة',exportBackup:'تصدير قائمة الملفات',exportSub:'تنزيل ملف JSON بأسماء الملفات وتفاصيلها.',export:'تصدير',clearFiles:'حذف جميع الملفات',clearSub:'احذف الملفات المحفوظة في هذه المساحة.',deleteAll:'حذف الكل',about:'حول Eisen Cloud',aboutText:'مساحة ملفاتك بتجربة بسيطة ومنظمة.',accountSubtitle:'معلومات الملف الشخصي',editProfile:'تعديل الملف الشخصي',accountAccess:'الوصول إلى الحساب',accountAccessSub:'أنشئ ملف تعريف للاحتفاظ باسمك داخل هذه التجربة.',profileStatus:'حالة الملف الشخصي',guestMode:'لم يتم إعداد ملف شخصي',signIn:'تسجيل الدخول',privacy:'الخصوصية',privacyText:'لا تشارك جهازك أو بيانات الدخول مع الآخرين.',signOut:'تسجيل الخروج',confirm:'تأكيد',cancel:'إلغاء',name:'الاسم',email:'البريد الإلكتروني',save:'حفظ',profileSaved:'تم حفظ بيانات الملف الشخصي.',enterName:'أدخل اسمك',enterEmail:'أدخل بريدك الإلكتروني',folderName:'اسم المجلد',folderCreated:'تم إنشاء المجلد.',folderExists:'يوجد مجلد بهذا الاسم بالفعل.',uploadSuccess:'تم حفظ الملف بنجاح.',quotaExceeded:'لا توجد مساحة كافية لهذا الملف.',uploadError:'تعذر حفظ الملف.',download:'تنزيل',delete:'حذف',rename:'إعادة تسمية',favorite:'إضافة للمفضلة',unfavorite:'إزالة من المفضلة',open:'فتح',confirmDelete:'هل تريد حذف هذا العنصر؟',deleted:'تم الحذف.',deletedAll:'تم حذف جميع الملفات.',confirmClear:'هل أنت متأكد من حذف جميع الملفات؟ لا يمكن التراجع عن ذلك.',noMatch:'لا توجد نتائج مطابقة.',folder:'مجلد',file:'ملف',items:'عنصر',usedOf:'المستخدم من',guest:'زائر',signedInAs:'الملف الشخصي',signInTitle:'الملف الشخصي',profileInfo:'أدخل اسمًا وبريدًا إلكترونيًا لعرضهما في حسابك.',starredOnly:'المفضلة',loading:'جارٍ التحميل...',storageLimit:'حد المساحة التجريبي هو 4 GB.',notPreviewable:'لا يمكن عرض معاينة لهذا النوع من الملفات.',exportDone:'تم تصدير قائمة الملفات.',introAgain:'شاشة الترحيب ستظهر عند إعادة تحميل الصفحة.',fileTooBig:'حجم الملف يتجاوز المساحة المتاحة.',created:'أُنشئ',noFilesToExport:'لا توجد ملفات لتصديرها.'},
+en:{home:'Home',myFiles:'My files',recent:'Recent',starred:'Starred',settings:'Settings',account:'Account',storage:'Storage',searchPlaceholder:'Search files and folders...',welcomeTitle:'All your files, in one place.',welcomeText:'A tidy space for your important files, with simple tools to find and manage them.',uploadFile:'Upload file',browseFiles:'Browse files',totalFiles:'Total files',spaceUsed:'Space used',spaceLeft:'Space available',quickActions:'Quick actions',quickDesc:'Start managing your files',uploadDesc:'Add new files',newFolder:'New folder',folderDesc:'Keep things organized',starDesc:'Your important files',settingsDesc:'Personalize your experience',recentFiles:'Recent files',recentDesc:'The latest items you added',viewAll:'View all →',emptyTitle:'Your space is ready',emptyText:'Upload your first file to start organizing it here.',uploadFirst:'Upload first file',filesDesc:'All your files and folders in one place',dropTitle:'Add files with ease',dropText:'Choose files from your device or drag them into this area.',chooseFiles:'Choose files',filterFiles:'Filter files...',allTypes:'All types',images:'Images',videos:'Videos',audio:'Audio',documents:'Documents',other:'Other',noFiles:'No files yet',noFilesDesc:'Upload a file or create a folder.',nothingRecent:'No recent files',noStarred:'No starred files',settingsSubtitle:'Manage app preferences',appearance:'Appearance & language',appearanceSub:'Choose the language that works for you.',language:'App language',languageSub:'Change the interface language',introSetting:'Welcome screen',introSettingSub:'Show animation when opening the page',enabled:'Enabled',storageManagement:'Storage management',storageManageSub:'Review used space and saved files.',usedSpace:'Space used',exportBackup:'Export file list',exportSub:'Download a JSON file with file names and details.',export:'Export',clearFiles:'Delete all files',clearSub:'Remove files saved in this space.',deleteAll:'Delete all',about:'About Eisen Cloud',aboutText:'Your files in a simple, organized experience.',accountSubtitle:'Profile information',editProfile:'Edit profile',accountAccess:'Account access',accountAccessSub:'Create a profile to display your details in this experience.',profileStatus:'Profile status',guestMode:'No profile configured',signIn:'Set up profile',privacy:'Privacy',privacyText:'Do not share your device or sign-in details with others.',signOut:'Sign out',confirm:'Confirm',cancel:'Cancel',name:'Name',email:'Email address',save:'Save',profileSaved:'Profile details saved.',enterName:'Enter your name',enterEmail:'Enter your email',folderName:'Folder name',folderCreated:'Folder created.',folderExists:'A folder with that name already exists.',uploadSuccess:'File saved successfully.',quotaExceeded:'Not enough space for this file.',uploadError:'Could not save the file.',download:'Download',delete:'Delete',rename:'Rename',favorite:'Add to starred',unfavorite:'Remove from starred',open:'Open',confirmDelete:'Delete this item?',deleted:'Deleted.',deletedAll:'All files deleted.',confirmClear:'Are you sure you want to delete all files? This cannot be undone.',noMatch:'No matching results.',folder:'Folder',file:'File',items:'items',usedOf:'used of',guest:'Guest',signedInAs:'Profile',signInTitle:'Profile',profileInfo:'Enter a name and email to display in your account.',starredOnly:'Starred',loading:'Loading...',storageLimit:'The demonstration storage limit is 4 GB.',notPreviewable:'Preview is not available for this file type.',exportDone:'File list exported.',introAgain:'The welcome screen will appear after reloading the page.',fileTooBig:'The file exceeds available space.',created:'Created',noFilesToExport:'There are no files to export.'},
+fr:{home:'Accueil',myFiles:'Mes fichiers',recent:'Récents',starred:'Favoris',settings:'Paramètres',account:'Compte',storage:'Stockage',searchPlaceholder:'Rechercher des fichiers...',welcomeTitle:'Tous vos fichiers, au même endroit.',welcomeText:'Un espace organisé pour vos fichiers importants, avec des outils simples pour les gérer.',uploadFile:'Importer un fichier',browseFiles:'Parcourir les fichiers',totalFiles:'Nombre de fichiers',spaceUsed:'Espace utilisé',spaceLeft:'Espace disponible',quickActions:'Actions rapides',quickDesc:'Commencez à gérer vos fichiers',uploadDesc:'Ajouter des fichiers',newFolder:'Nouveau dossier',folderDesc:'Organisez vos fichiers',starDesc:'Vos fichiers importants',settingsDesc:'Personnalisez votre expérience',recentFiles:'Fichiers récents',recentDesc:'Les derniers éléments ajoutés',viewAll:'Tout voir →',emptyTitle:'Votre espace est prêt',emptyText:'Importez votre premier fichier pour commencer.',uploadFirst:'Importer le premier fichier',filesDesc:'Tous vos fichiers et dossiers au même endroit',dropTitle:'Ajoutez vos fichiers facilement',dropText:'Choisissez des fichiers ou glissez-les dans cette zone.',chooseFiles:'Choisir des fichiers',filterFiles:'Filtrer les fichiers...',allTypes:'Tous les types',images:'Images',videos:'Vidéos',audio:'Audio',documents:'Documents',other:'Autres',noFiles:'Aucun fichier',noFilesDesc:'Importez un fichier ou créez un dossier.',nothingRecent:'Aucun fichier récent',noStarred:'Aucun favori',settingsSubtitle:'Gérer les préférences',appearance:'Apparence et langue',appearanceSub:'Choisissez votre langue.',language:'Langue de l’application',languageSub:'Changer la langue de l’interface',introSetting:'Écran de bienvenue',introSettingSub:'Afficher l’animation à l’ouverture',enabled:'Activé',storageManagement:'Gestion du stockage',storageManageSub:'Consultez l’espace utilisé et les fichiers.',usedSpace:'Espace utilisé',exportBackup:'Exporter la liste des fichiers',exportSub:'Télécharger un fichier JSON avec les détails.',export:'Exporter',clearFiles:'Supprimer tous les fichiers',clearSub:'Supprimer les fichiers enregistrés ici.',deleteAll:'Tout supprimer',about:'À propos d’Eisen Cloud',aboutText:'Vos fichiers dans une expérience simple et organisée.',accountSubtitle:'Informations du profil',editProfile:'Modifier le profil',accountAccess:'Accès au compte',accountAccessSub:'Créez un profil pour afficher vos informations.',profileStatus:'État du profil',guestMode:'Aucun profil configuré',signIn:'Configurer le profil',privacy:'Confidentialité',privacyText:'Ne partagez pas votre appareil ni vos identifiants.',signOut:'Déconnexion',confirm:'Confirmer',cancel:'Annuler',name:'Nom',email:'E-mail',save:'Enregistrer',profileSaved:'Profil enregistré.',enterName:'Saisissez votre nom',enterEmail:'Saisissez votre e-mail',folderName:'Nom du dossier',folderCreated:'Dossier créé.',folderExists:'Un dossier portant ce nom existe déjà.',uploadSuccess:'Fichier enregistré.',quotaExceeded:'Espace insuffisant pour ce fichier.',uploadError:'Impossible d’enregistrer le fichier.',download:'Télécharger',delete:'Supprimer',rename:'Renommer',favorite:'Ajouter aux favoris',unfavorite:'Retirer des favoris',open:'Ouvrir',confirmDelete:'Supprimer cet élément ?',deleted:'Supprimé.',deletedAll:'Tous les fichiers ont été supprimés.',confirmClear:'Supprimer tous les fichiers ? Cette action est irréversible.',noMatch:'Aucun résultat.',folder:'Dossier',file:'Fichier',items:'éléments',usedOf:'utilisé sur',guest:'Invité',signedInAs:'Profil',signInTitle:'Profil',profileInfo:'Saisissez un nom et un e-mail à afficher dans votre compte.',starredOnly:'Favoris',loading:'Chargement...',storageLimit:'La limite de stockage de démonstration est de 4 Go.',notPreviewable:'Aperçu indisponible pour ce type de fichier.',exportDone:'Liste exportée.',introAgain:'L’écran de bienvenue apparaîtra au prochain rechargement.',fileTooBig:'Le fichier dépasse l’espace disponible.',created:'Créé',noFilesToExport:'Aucun fichier à exporter.'}
+};
+const t=k=>(translations[language]&&translations[language][k])||translations.ar[k]||k;
+function applyLanguage(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';$$('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(t(key))el.textContent=t(key)});$$('[data-i18n-placeholder]').forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));$('#languageSelect').value=language;renderAll()}
+function toast(msg,error=false){const el=document.createElement('div');el.className='toast'+(error?' error':'');el.textContent=msg;$('#toasts').append(el);setTimeout(()=>el.remove(),3500)}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:'id'});s.createIndex('createdAt','createdAt')}};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function dbReq(mode,fn){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),s=tx.objectStore(STORE);let req;try{req=fn(s)}catch(e){reject(e);return}tx.oncomplete=()=>resolve(req&&req.result);tx.onerror=()=>reject(tx.error||req?.error);tx.onabort=()=>reject(tx.error||new Error('aborted'))})}
+async function loadFiles(){try{files=await dbReq('readonly',s=>s.getAll())||[];files.sort((a,b)=>b.createdAt-a.createdAt)}catch(e){files=[];toast(t('uploadError'),true)}renderAll()}
+function usedBytes(){return files.reduce((n,f)=>n+(f.kind==='folder'?0:(f.size||0)),0)}
+function fmtBytes(n){if(!n)return'0 B';const units=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<units.length-1){n/=1024;i++}return`${n.toLocaleString(language==='ar'?'ar':'en',{maximumFractionDigits:1})} ${units[i]}`}
+function quotaText(){return currentPlanGB + ' GB'}
+function typeOf(f){if(f.kind==='folder')return'folder';const m=f.type||'';if(m.startsWith('image/'))return'image';if(m.startsWith('video/'))return'video';if(m.startsWith('audio/'))return'audio';if(m.includes('pdf')||m.includes('text')||m.includes('word')||m.includes('sheet')||m.includes('presentation')||/\.(pdf|docx?|xlsx?|pptx?|txt|csv|rtf)$/i.test(f.name))return'document';return'other'}
+function emoji(f){if(f.kind==='folder')return'📁';const ty=typeOf(f);return({image:'🖼️',video:'🎬',audio:'🎵',document:'📄',other:'📦'})[ty]||'📄'}
+function getFile(id){return files.find(f=>f.id===id)}
+function renderCard(f){const card=document.createElement('article');card.className='file-card'+(f.kind==='folder'?' file-folder':'');const preview=document.createElement('div');preview.className='file-preview';preview.textContent=emoji(f);if(f.type?.startsWith('image/')&&f.blob){const img=document.createElement('img');img.alt='';img.src=URL.createObjectURL(f.blob);preview.textContent='';preview.append(img);img.onload=()=>URL.revokeObjectURL(img.src)}card.append(preview);const name=document.createElement('div');name.className='file-name';name.title=f.name;name.textContent=f.name;card.append(name);const meta=document.createElement('div');meta.className='file-meta';meta.textContent=f.kind==='folder'?`${t('folder')} · ${new Date(f.createdAt).toLocaleDateString()}`:`${fmtBytes(f.size||0)} · ${new Date(f.createdAt).toLocaleDateString()}`;card.append(meta);const actions=document.createElement('div');actions.className='file-actions';if(f.kind!=='folder'){const dl=document.createElement('button');dl.className='btn';dl.textContent='↓';dl.title=t('download');dl.onclick=()=>downloadFile(f);actions.append(dl)}const star=document.createElement('button');star.className='btn';star.textContent=f.starred?'★':'☆';star.title=f.starred?t('unfavorite'):t('favorite');star.onclick=()=>toggleStar(f);actions.append(star);const del=document.createElement('button');del.className='btn ghost';del.textContent='⋯';del.title=t('delete');del.onclick=()=>showItemMenu(f);actions.append(del);card.append(actions);return card}
+function fillGrid(selector,arr,emptySelector,emptyMsg){const grid=$(selector);grid.replaceChildren();arr.forEach(f=>grid.append(renderCard(f)));if(emptySelector)$(emptySelector).classList.toggle('hidden',arr.length!==0);if(emptyMsg&&arr.length===0)$(emptySelector).querySelector('p')?.replaceChildren(document.createTextNode(emptyMsg))}
+function filteredFiles(){const q=($('#fileSearch')?.value||'').trim().toLowerCase(),type=$('#typeFilter')?.value||'all';return files.filter(f=>(!q||f.name.toLowerCase().includes(q))&&(type==='all'||typeOf(f)===type))}
+function renderAll(){const used=usedBytes(),pct=Math.min(100,used/DEFAULT_QUOTA*100),free=Math.max(0,DEFAULT_QUOTA-used);$('#statFiles').textContent=files.filter(f=>f.kind!=='folder').length;$('#statUsed').textContent=fmtBytes(used);$('#statFree').textContent=fmtBytes(free);$('#sideUsed').textContent=fmtBytes(used);$('#sideTotal').textContent=quotaText();$('#sidePct').textContent=Math.round(pct)+'%';$('#sideBar').style.width=pct+'%';$('#settingsUsed').textContent=fmtBytes(used);$('#settingsTotal').textContent=quotaText();$('#settingsProgress').style.width=pct+'%';const recent=files.slice(0,4);fillGrid('#recentGrid',recent,'#homeEmpty');fillGrid('#fileGrid',filteredFiles(),'#filesEmpty');fillGrid('#recentAll',files.slice(0,30),'#recentAllEmpty');fillGrid('#starGrid',files.filter(f=>f.starred),'#starEmpty');if(profile){$('#accountName').textContent=profile.name;$('#accountEmail').textContent=profile.email;$('#accountAvatar').textContent=(profile.name||'E').trim().slice(0,1).toUpperCase();$('#profileStatus').textContent=t('signedInAs')+': '+profile.name;$('#signInBtn').classList.add('hidden');$('#signOutBtn').classList.remove('hidden')}else{$('#accountName').textContent=t('guest');$('#accountEmail').textContent='—';$('#accountAvatar').textContent='E';$('#profileStatus').textContent=t('guestMode');$('#signInBtn').classList.remove('hidden');$('#signOutBtn').classList.add('hidden')}}
+function go(view){currentView=view;$$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));$$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));if(view==='files')renderAll();window.scrollTo({top:0,behavior:'smooth'})}
+function chooseUpload(){if(currentView!=='files')go('files');$('#filePicker').click()}
+async function uploadFiles(list){for(const file of [...list]){const current=usedBytes();if(current+file.size>DEFAULT_QUOTA){
+      toast((t('quotaExceeded')||'Upgrade for more upload')+' ('+file.name+')',true);
+      setTimeout(()=>{ location.href='subscription.html'; }, 1200);
+      break;
+    }try{const rec={id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name:file.name,size:file.size,type:file.type||'',kind:'file',blob:file,createdAt:Date.now(),starred:false};await dbReq('readwrite',s=>s.put(rec));files.unshift(rec);toast(t('uploadSuccess'))}catch(e){toast(t('uploadError'),true)}}files.sort((a,b)=>b.createdAt-a.createdAt);$('#filePicker').value='';renderAll()}
+function downloadFile(f){if(!f.blob){toast(t('notPreviewable'),true);return}const url=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function removeItem(f){try{await dbReq('readwrite',s=>s.delete(f.id));files=files.filter(x=>x.id!==f.id);renderAll();toast(t('deleted'))}catch(e){toast(t('uploadError'),true)}}
+async function toggleStar(f){f.starred=!f.starred;try{await dbReq('readwrite',s=>s.put(f));renderAll()}catch(e){toast(t('uploadError'),true)}}
+function modal({title,text,body,actions}){$('#modalTitle').textContent=title;$('#modalText').textContent=text||'';$('#modalBody').replaceChildren();if(body)$('#modalBody').append(body);$('#modalActions').replaceChildren();actions.forEach(a=>{const b=document.createElement('button');b.className='btn '+(a.primary?'primary':'');b.textContent=a.label;b.onclick=()=>{closeModal();a.action?.()};$('#modalActions').append(b)});$('#modalBackdrop').classList.remove('hidden')}
+function closeModal(){$('#modalBackdrop').classList.add('hidden')}
+function showItemMenu(f){const body=document.createElement('div');body.className='stack';const openBtn=document.createElement('button');openBtn.className='btn';openBtn.textContent=f.kind==='folder'?t('folder'):t('download');openBtn.onclick=()=>{closeModal();if(f.kind!=='folder')downloadFile(f)};body.append(openBtn);const rename=document.createElement('button');rename.className='btn';rename.textContent=t('rename');rename.onclick=()=>{closeModal();renameItem(f)};body.append(rename);modal({title:f.name,text:'',body,actions:[{label:t('cancel')}]})}
+function renameItem(f){const inp=document.createElement('input');inp.className='field';inp.value=f.name;modal({title:t('rename'),text:'',body:inp,actions:[{label:t('cancel')},{label:t('save'),primary:true,action:async()=>{const name=inp.value.trim();if(!name)return;f.name=name;await dbReq('readwrite',s=>s.put(f));renderAll();toast(t('profileSaved'))}}]})}
+function newFolder(){const inp=document.createElement('input');inp.className='field';inp.placeholder=t('folderName');modal({title:t('newFolder'),text:'',body:inp,actions:[{label:t('cancel')},{label:t('save'),primary:true,action:async()=>{const name=inp.value.trim();if(!name)return;if(files.some(f=>f.kind==='folder'&&f.name.toLowerCase()===name.toLowerCase())){toast(t('folderExists'),true);return}const f={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,size:0,type:'',kind:'folder',createdAt:Date.now(),starred:false};await dbReq('readwrite',s=>s.put(f));files.unshift(f);renderAll();toast(t('folderCreated'))}}]})}
+function editProfile(){const body=document.createElement('div');body.className='stack';const n=document.createElement('div');const nl=document.createElement('label');nl.className='label';nl.textContent=t('name');const ni=document.createElement('input');ni.className='field';ni.placeholder=t('enterName');ni.value=profile?.name||'';n.append(nl,ni);const e=document.createElement('div');const el=document.createElement('label');el.className='label';el.textContent=t('email');const ei=document.createElement('input');ei.className='field';ei.type='email';ei.placeholder=t('enterEmail');ei.value=profile?.email||'';e.append(el,ei);body.append(n,e);modal({title:t('signInTitle'),text:t('profileInfo'),body,actions:[{label:t('cancel')},{label:t('save'),primary:true,action:()=>{const name=ni.value.trim(),email=ei.value.trim();if(!name||!email){toast(!name?t('enterName'):t('enterEmail'),true);return}profile={name,email};localStorage.setItem('eisen_profile_v1',JSON.stringify(profile));renderAll();toast(t('profileSaved'))}}]})}
+function exportList(){if(!files.length){toast(t('noFilesToExport'));return}const blob=new Blob([JSON.stringify(files.map(({blob,...f})=>f),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='eisen-files-list.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(t('exportDone'))}
+async function clearAll(){try{await dbReq('readwrite',s=>s.clear());files=[];renderAll();toast(t('deletedAll'))}catch(e){toast(t('uploadError'),true)}}
+function confirmDialog(title,text,yes){modal({title,text,actions:[{label:t('cancel')},{label:t('confirm'),primary:true,action:yes}]})}
+function searchGlobal(){const q=$('#globalSearch').value;$('#fileSearch').value=q;go('files');renderAll()}
+function startIntro(){
+  const intro=$('#intro');
+  const appEl=$('#app');
+  if(!intro||!appEl)return;
+  const enabled=localStorage.getItem('eisen_intro')!=='off';
+  const leave=()=>{intro.classList.add('leaving');appEl.classList.add('ready')};
+  if(!enabled){leave();return}
+  setTimeout(leave,5000); // 5 seconds — never hang
+}
+function bind(){ $$('[data-view]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.view)));$$('[data-go]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.go)));$('#uploadTop').onclick=chooseUpload;$('#heroUpload').onclick=chooseUpload;$('#quickUpload').onclick=chooseUpload;$('#emptyUpload').onclick=chooseUpload;$('#emptyUpload2').onclick=chooseUpload;$('#filesUpload').onclick=chooseUpload;$('#chooseFiles').onclick=()=>$('#filePicker').click();$('#filePicker').addEventListener('change',e=>uploadFiles(e.target.files));$('#quickFolder').onclick=newFolder;$('#newFolderBtn').onclick=newFolder;$('#globalSearch').addEventListener('input',searchGlobal);$('#fileSearch').addEventListener('input',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#typeFilter').addEventListener('change',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#settingsTop').onclick=()=>go('settings');$('#profileTop').onclick=()=>go('account');$('#languageSelect').onchange=e=>{language=e.target.value;localStorage.setItem('eisen_language',language);applyLanguage()};$('#introToggle').checked=localStorage.getItem('eisen_intro')!=='off';$('#introToggle').onchange=e=>{localStorage.setItem('eisen_intro',e.target.checked?'on':'off');toast(t('introAgain'))};$('#editAccountBtn').onclick=editProfile;$('#signInBtn').onclick=editProfile;$('#signOutBtn').onclick=()=>confirmDialog(t('signOut'),t('confirm')+'?',()=>{profile=null;localStorage.removeItem('eisen_profile_v1');renderAll();toast(t('signOut'))});$('#exportBtn').onclick=exportList;$('#clearFilesBtn').onclick=()=>confirmDialog(t('clearFiles'),t('confirmClear'),clearAll);$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});const dz=$('#dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>uploadFiles(e.dataTransfer.files))}
+async function init(){
+  startIntro(); // start immediately so welcome screen never hangs
+  bind();
+  applyLanguage();
+  try{
+    db=await openDB();
+    await loadFiles();
+  }catch(e){
+    console.error(e);
+    toast(t('uploadError'),true);
+  }
+}
+init();
+})();
+</script>
+
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
-import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-storage.js";
+// Subscription quota only (files stay in IndexedDB — local)
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
@@ -195,316 +281,43 @@ const firebaseConfig = {
   measurementId: "G-LFQLND010S"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
-const storage = getStorage(app);
+const fdb = getFirestore(app);
 
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-
-let files = [];
-let profile = null;
-let currentUser = null;
-let language = localStorage.getItem('eisen_language') || 'ar';
-const FREE_GB = 8;
-const FREE_LIMIT = FREE_GB * 1024 * 1024 * 1024; // 8 GB free default
-let storageLimitBytes = FREE_LIMIT;
-let currentPlanName = 'Free';
-let currentPlanGB = FREE_GB;
-
-
-
-const i18n = {
-ar:{home:'الرئيسية',myFiles:'ملفاتي',recent:'الأخيرة',starred:'المفضلة',settings:'الإعدادات',account:'الحساب',storage:'مساحة التخزين',searchPlaceholder:'ابحث عن ملف أو مجلد...',welcomeTitle:'كل ملفاتك، في مكان واحد.',welcomeText:'مساحة منظمة لملفاتك المهمة، مع أدوات بسيطة للوصول إليها وإدارتها.',uploadFile:'رفع ملف',browseFiles:'استعراض الملفات',totalFiles:'إجمالي الملفات',spaceUsed:'المساحة المستخدمة',spaceLeft:'المساحة المتبقية',quickActions:'إجراءات سريعة',quickDesc:'ابدأ بإدارة ملفاتك',uploadDesc:'أضف ملفات جديدة',newFolder:'مجلد جديد',folderDesc:'رتّب ملفاتك',starDesc:'ملفاتك المهمة',settingsDesc:'خصص تجربتك',recentFiles:'الملفات الأخيرة',recentDesc:'آخر ما أضفته',viewAll:'عرض الكل ←',emptyTitle:'مساحتك جاهزة',emptyText:'ارفع أول ملف لتبدأ تنظيم ملفاتك هنا.',uploadFirst:'رفع أول ملف',filesDesc:'كل ملفاتك ومجلداتك في مكان واحد',dropTitle:'أضف ملفاتك بسهولة',dropText:'اختر الملفات من جهازك أو اسحبها إلى هذه المنطقة.',chooseFiles:'اختيار الملفات',filterFiles:'تصفية الملفات...',allTypes:'كل الأنواع',images:'صور',videos:'فيديو',audio:'صوت',documents:'مستندات',other:'أخرى',noFiles:'لا توجد ملفات بعد',noFilesDesc:'ارفع ملفًا أو أنشئ مجلدًا جديدًا.',nothingRecent:'لا توجد ملفات حديثة',noStarred:'لا توجد ملفات مفضلة',settingsSubtitle:'إدارة تفضيلات التطبيق',appearance:'المظهر واللغة',appearanceSub:'اختر اللغة المناسبة لك.',language:'لغة التطبيق',languageSub:'تغيير لغة الواجهة',introSetting:'شاشة الترحيب',introSettingSub:'إظهار الحركة عند فتح الصفحة',enabled:'مفعّل',storageManagement:'إدارة التخزين',storageManageSub:'راجع المساحة المستخدمة والملفات المحفوظة.',usedSpace:'المساحة المستخدمة',exportBackup:'تصدير قائمة الملفات',exportSub:'تنزيل ملف JSON بأسماء الملفات وتفاصيلها.',export:'تصدير',clearFiles:'حذف كل الملفات',clearSub:'إزالة الملفات المحفوظة في هذه المساحة.',deleteAll:'حذف الكل',about:'حول Eisen Cloud',aboutText:'ملفاتك في تجربة بسيطة ومنظمة.',accountSubtitle:'معلومات الملف الشخصي',editProfile:'تعديل الملف',accountAccess:'الوصول للحساب',accountAccessSub:'أنشئ ملفًا شخصيًا لعرض تفاصيلك في هذه التجربة.',profileStatus:'حالة الحساب',guestMode:'لم يتم تسجيل الدخول',signIn:'تسجيل الدخول',privacy:'الخصوصية',privacyText:'لا تشارك جهازك أو بيانات الدخول مع الآخرين.',signOut:'تسجيل الخروج',confirm:'تأكيد',cancel:'إلغاء',name:'الاسم',email:'البريد الإلكتروني',save:'حفظ',uploadError:'حدث خطأ أثناء العملية',deletedAll:'تم حذف كل الملفات',introAgain:'سيتم تطبيق الإعداد في المرة القادمة',profileSaved:'تم حفظ الملف الشخصي',noFilesToExport:'لا توجد ملفات للتصدير',exportDone:'تم التصدير',enterName:'أدخل الاسم',enterEmail:'أدخل البريد',signOutConfirm:'هل تريد تسجيل الخروج؟',confirmClear:'هل أنت متأكد من حذف كل الملفات؟',loginRequired:'يجب تسجيل الدخول أولاً',goLogin:'الذهاب لتسجيل الدخول',uploading:'جاري الرفع...',folderCreated:'تم إنشاء المجلد',fileUploaded:'تم رفع الملف',deleted:'تم الحذف',starred:'تمت الإضافة للمفضلة',unstarred:'تمت الإزالة من المفضلة'},
-en:{home:'Home',myFiles:'My files',recent:'Recent',starred:'Starred',settings:'Settings',account:'Account',storage:'Storage',searchPlaceholder:'Search files and folders...',welcomeTitle:'All your files, in one place.',welcomeText:'A tidy space for your important files, with simple tools to find and manage them.',uploadFile:'Upload file',browseFiles:'Browse files',totalFiles:'Total files',spaceUsed:'Space used',spaceLeft:'Space available',quickActions:'Quick actions',quickDesc:'Start managing your files',uploadDesc:'Add new files',newFolder:'New folder',folderDesc:'Keep things organized',starDesc:'Your important files',settingsDesc:'Personalize your experience',recentFiles:'Recent files',recentDesc:'The latest items you added',viewAll:'View all →',emptyTitle:'Your space is ready',emptyText:'Upload your first file to start organizing it here.',uploadFirst:'Upload first file',filesDesc:'All your files and folders in one place',dropTitle:'Add files with ease',dropText:'Choose files from your device or drag them into this area.',chooseFiles:'Choose files',filterFiles:'Filter files...',allTypes:'All types',images:'Images',videos:'Videos',audio:'Audio',documents:'Documents',other:'Other',noFiles:'No files yet',noFilesDesc:'Upload a file or create a folder.',nothingRecent:'No recent files',noStarred:'No starred files',settingsSubtitle:'Manage app preferences',appearance:'Appearance & language',appearanceSub:'Choose the language that works for you.',language:'App language',languageSub:'Change the interface language',introSetting:'Welcome screen',introSettingSub:'Show animation when opening the page',enabled:'Enabled',storageManagement:'Storage management',storageManageSub:'Review used space and saved files.',usedSpace:'Space used',exportBackup:'Export file list',exportSub:'Download a JSON file with file names and details.',export:'Export',clearFiles:'Delete all files',clearSub:'Remove files saved in this space.',deleteAll:'Delete all',about:'About Eisen Cloud',aboutText:'Your files in a simple, organized experience.',accountSubtitle:'Profile information',editProfile:'Edit profile',accountAccess:'Account access',accountAccessSub:'Sign in to sync your files with Alislamiah AI.',profileStatus:'Profile status',guestMode:'Not signed in',signIn:'Sign in',privacy:'Privacy',privacyText:'Do not share your device or sign-in details with others.',signOut:'Sign out',confirm:'Confirm',cancel:'Cancel',name:'Name',email:'Email address',save:'Save',uploadError:'An error occurred',deletedAll:'All files deleted',introAgain:'Setting will apply next time',profileSaved:'Profile saved',noFilesToExport:'No files to export',exportDone:'Exported',enterName:'Enter name',enterEmail:'Enter email',signOutConfirm:'Sign out?',confirmClear:'Delete all files?',loginRequired:'Please sign in first',goLogin:'Go to login',uploading:'Uploading...',folderCreated:'Folder created',fileUploaded:'File uploaded',deleted:'Deleted',starred:'Starred',unstarred:'Unstarred'}
-};
-
-function t(k){return (i18n[language]||i18n.ar)[k]||k}
-function toast(msg,isErr){const w=$('.toast-wrap')||(()=>{const d=document.createElement('div');d.className='toast-wrap';document.body.appendChild(d);return d})();const el=document.createElement('div');el.className='toast'+(isErr?' error':'');el.textContent=msg;w.appendChild(el);setTimeout(()=>el.remove(),3200)}
-function applyLanguage(){$$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(k)el.textContent=t(k)});const ph=$('#globalSearch');if(ph)ph.placeholder=t('searchPlaceholder');const fs=$('#fileSearch');if(fs)fs.placeholder=t('filterFiles');const sel=$('#languageSelect');if(sel)sel.value=language;document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr'}
-
-function startIntro(){
-  const intro=$('#intro');
-  const appEl=$('#app');
-  if(!intro||!appEl)return;
-  const enabled=localStorage.getItem('eisen_intro')!=='off';
-  const leave=()=>{intro.classList.add('leaving');appEl.classList.add('ready')};
-  if(!enabled){leave();return}
-  // Force leave after 5 seconds — never hang
-  setTimeout(leave,5000);
-}
-
-function formatSize(b){if(!b||b<1024)return (b||0)+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';return (b/1048576).toFixed(1)+' MB'}
-function fileIcon(f){if(f.isFolder)return '📁';const t=(f.type||'').toLowerCase();if(t.startsWith('image'))return '🖼️';if(t.startsWith('video'))return '🎬';if(t.startsWith('audio'))return '🎵';if(t.includes('pdf'))return '📄';return '📎'}
-function filteredFiles(){const q=($('#fileSearch')?.value||'').toLowerCase();const type=$('#typeFilter')?.value||'all';return files.filter(f=>{if(f.isFolder)return !q||f.name.toLowerCase().includes(q);if(type==='images'&&!(f.type||'').startsWith('image'))return false;if(type==='videos'&&!(f.type||'').startsWith('video'))return false;if(type==='audio'&&!(f.type||'').startsWith('audio'))return false;if(type==='documents'&&!/(pdf|doc|sheet|text|plain)/.test(f.type||''))return false;if(type==='other'&&/(image|video|audio|pdf|doc|sheet|text|plain)/.test(f.type||''))return false;return !q||f.name.toLowerCase().includes(q)})}
-function go(view){$$('.view').forEach(v=>v.classList.remove('active'));const el=$('#view-'+view);if(el)el.classList.add('active');$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$$('.bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));renderAll()}
-function fillGrid(sel,list,emptySel){const grid=$(sel);if(!grid)return;grid.innerHTML='';if(!list.length){$(emptySel)?.classList.remove('hidden');return}$(emptySel)?.classList.add('hidden');list.forEach(f=>{const card=document.createElement('div');card.className='file-card'+(f.isFolder?' file-folder':'');const preview=document.createElement('div');preview.className='file-preview';if(f.url&&(f.type||'').startsWith('image')){const img=document.createElement('img');img.src=f.url;img.alt='';preview.appendChild(img)}else preview.textContent=fileIcon(f);const name=document.createElement('div');name.className='file-name';name.textContent=f.name;const meta=document.createElement('div');meta.className='file-meta';meta.textContent=f.isFolder?'Folder':formatSize(f.size);const actions=document.createElement('div');actions.className='file-actions';const starBtn=document.createElement('button');starBtn.className='btn';starBtn.textContent=f.starred?'★':'☆';starBtn.onclick=e=>{e.stopPropagation();toggleStar(f)};const delBtn=document.createElement('button');delBtn.className='btn danger';delBtn.textContent='🗑';delBtn.onclick=e=>{e.stopPropagation();deleteFile(f)};if(f.url&&!f.isFolder){const openBtn=document.createElement('button');openBtn.className='btn';openBtn.textContent='↗';openBtn.onclick=e=>{e.stopPropagation();window.open(f.url,'_blank')};actions.append(openBtn)}actions.append(starBtn,delBtn);card.append(preview,name,meta,actions);grid.appendChild(card)})}
-function getUsedBytes(){
-  return files.reduce((s,f)=>s+(f.size||0),0);
-}
-function isOverLimit(extra=0){
-  return getUsedBytes() + extra > storageLimitBytes;
-}
-function showUpgrade(){
-  toast('Upgrade for more upload', true);
-  setTimeout(()=>{ window.location.href = 'subscription.html'; }, 1200);
-}
-function renderAll(){
-  const total=files.filter(f=>!f.isFolder).length;
-  const used=getUsedBytes();
-  const limit=storageLimitBytes || FREE_LIMIT;
-  const free=Math.max(0, limit - used);
-  const pct=Math.min(100, Math.round((used / limit) * 100));
-  const limitLabel = currentPlanGB + ' GB';
-  const totalEl=$('#statFiles');if(totalEl)totalEl.textContent=total;
-  const usedEl=$('#statUsed');if(usedEl)usedEl.textContent=formatSize(used);
-  const leftEl=$('#statFree');if(leftEl)leftEl.textContent=formatSize(free);
-  const sideUsed=$('#sideUsed');if(sideUsed)sideUsed.textContent=formatSize(used);
-  const sideTotal=$('#sideTotal');if(sideTotal)sideTotal.textContent=limitLabel;
-  const sidePct=$('#sidePct');if(sidePct)sidePct.textContent=pct+'%';
-  const sideBar=$('#sideBar');if(sideBar)sideBar.style.width=pct+'%';
-  const settingsUsed=$('#settingsUsed');if(settingsUsed)settingsUsed.textContent=formatSize(used);
-  const settingsTotal=$('#settingsTotal');if(settingsTotal)settingsTotal.textContent=limitLabel + (currentPlanName ? ' · ' + currentPlanName : '');
-
-  fillGrid('#recentGrid',files.filter(f=>!f.isFolder).slice(0,8),'#homeEmpty');
-  fillGrid('#fileGrid',filteredFiles(),'#filesEmpty');
-  // starred view may use same grid pattern if present;
-  fillGrid('#recentAll',files.filter(f=>!f.isFolder).slice(0,30),'#recentAllEmpty');
-  // Account
-  const nameEl=$('#accountName');if(nameEl)nameEl.textContent=profile?.name||t('guestMode');
-  const emailEl=$('#accountEmail');if(emailEl)emailEl.textContent=profile?.email||'';
-  const avatar=$('#accountAvatar');if(avatar)avatar.textContent=(profile?.name||'?')[0]?.toUpperCase()||'?';
-  const status=$('#profileStatus');if(status)status.textContent=currentUser? (profile?.email||'Signed in') : t('guestMode');
-}
-
-async function loadSubscription(){
-  // Default free tier
-  storageLimitBytes = FREE_LIMIT;
-  currentPlanName = 'Free';
-  currentPlanGB = FREE_GB;
-  if(!currentUser) return;
-  try{
-    // 1) Preferred: users/{uid}/meta/bingot (written by subscription page)
-    const metaSnap = await getDoc(doc(db,'users',currentUser.uid,'meta','bingot'));
-    if(metaSnap.exists()){
-      const d = metaSnap.data();
-      const status = (d.status||'active').toLowerCase();
-      const gb = Number(d.storageGB||0);
-      const exp = d.expiresAt?.toDate ? d.expiresAt.toDate() : (d.expiresAt ? new Date(d.expiresAt) : null);
-      const valid = status === 'active' && gb > 0 && (!exp || exp.getTime() > Date.now());
-      if(valid){
-        currentPlanGB = gb;
-        currentPlanName = d.plan || d.planName || ('Plan '+gb+'GB');
-        storageLimitBytes = gb * 1024 * 1024 * 1024;
-        return;
+async function applyQuotaFromUser(user) {
+  // default free
+  let gb = 8, name = 'Free';
+  if (user) {
+    try {
+      let snap = await getDoc(doc(fdb, 'users', user.uid, 'meta', 'bingot'));
+      if (!snap.exists()) {
+        snap = await getDoc(doc(fdb, 'accounts', user.uid, 'subscriptions', 'bingot'));
       }
-    }
-    // 2) Fallback: accounts/{uid}/subscriptions/bingot
-    const subSnap = await getDoc(doc(db,'accounts',currentUser.uid,'subscriptions','bingot'));
-    if(subSnap.exists()){
-      const d = subSnap.data();
-      const status = (d.status||'active').toLowerCase();
-      const gb = Number(d.storageGB||0);
-      const exp = d.expiresAt?.toDate ? d.expiresAt.toDate() : (d.expiresAt ? new Date(d.expiresAt) : null);
-      const valid = status === 'active' && gb > 0 && (!exp || exp.getTime() > Date.now());
-      if(valid){
-        currentPlanGB = gb;
-        currentPlanName = d.planName || d.plan || ('Plan '+gb+'GB');
-        storageLimitBytes = gb * 1024 * 1024 * 1024;
+      if (snap.exists()) {
+        const d = snap.data();
+        const status = (d.status || 'active').toLowerCase();
+        const planGB = Number(d.storageGB || 0);
+        const exp = d.expiresAt?.toDate ? d.expiresAt.toDate() : (d.expiresAt ? new Date(d.expiresAt) : null);
+        const valid = status === 'active' && planGB > 0 && (!exp || exp.getTime() > Date.now());
+        if (valid) {
+          gb = planGB;
+          name = d.planName || d.plan || ('Plan ' + planGB + 'GB');
+        }
       }
+    } catch (e) {
+      console.warn('Could not read Bingot subscription', e);
     }
-  }catch(e){
-    console.error('loadSubscription', e);
   }
-}
-async function loadFiles(){
-  if(!currentUser){files=[];storageLimitBytes=FREE_LIMIT;currentPlanGB=FREE_GB;currentPlanName='Free';renderAll();return}
-  await loadSubscription();
-
-  try{
-    const qy=query(collection(db,'users',currentUser.uid,'files'),orderBy('createdAt','desc'));
-    const snap=await getDocs(qy);
-    files=snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderAll();
-  }catch(e){
-    console.error(e);
-    files=[];
-    renderAll();
-    if(e.code==='permission-denied')toast('Permission denied – check Firestore rules',true);
-    else toast(t('uploadError'),true);
+  if (typeof window.__setBingotQuota === 'function') {
+    window.__setBingotQuota(gb, name);
   }
 }
 
-async function uploadFiles(fileList){
-  if(!currentUser){toast(t('loginRequired'),true);return}
-  const arr=[...fileList];
-  if(!arr.length)return;
-  const incoming = arr.reduce((s,f)=>s+(f.size||0),0);
-  if(isOverLimit(incoming)){
-    showUpgrade();
-    return;
-  }
-  toast(t('uploading'));
-  for(const file of arr){
-    if(isOverLimit(file.size||0)){
-      showUpgrade();
-      break;
-    }
-
-    try{
-      const id=crypto.randomUUID();
-      const storageRef=ref(storage,`users/${currentUser.uid}/files/${id}_${file.name}`);
-      await uploadBytes(storageRef,file);
-      const url=await getDownloadURL(storageRef);
-      const meta={
-        name:file.name,
-        size:file.size,
-        type:file.type||'application/octet-stream',
-        url,
-        storagePath:`users/${currentUser.uid}/files/${id}_${file.name}`,
-        starred:false,
-        isFolder:false,
-        createdAt:Date.now(),
-        updatedAt:serverTimestamp()
-      };
-      await setDoc(doc(db,'users',currentUser.uid,'files',id),meta);
-      files.unshift({id,...meta,updatedAt:Date.now()});
-    }catch(e){
-      console.error(e);
-      toast(t('uploadError')+': '+e.message,true);
-    }
-  }
-  renderAll();
-  toast(t('fileUploaded'));
-}
-
-async function newFolder(){
-  if(!currentUser){toast(t('loginRequired'),true);return}
-  const name=prompt(t('newFolder')+'?');
-  if(!name||!name.trim())return;
-  try{
-    const id=crypto.randomUUID();
-    const meta={name:name.trim(),size:0,type:'folder',url:'',starred:false,isFolder:true,createdAt:Date.now(),updatedAt:serverTimestamp()};
-    await setDoc(doc(db,'users',currentUser.uid,'files',id),meta);
-    files.unshift({id,...meta,updatedAt:Date.now()});
-    renderAll();
-    toast(t('folderCreated'));
-  }catch(e){console.error(e);toast(t('uploadError'),true)}
-}
-
-async function toggleStar(f){
-  if(!currentUser)return;
-  try{
-    f.starred=!f.starred;
-    await setDoc(doc(db,'users',currentUser.uid,'files',f.id),{starred:f.starred,updatedAt:serverTimestamp()},{merge:true});
-    renderAll();
-    toast(f.starred?t('starred'):t('unstarred'));
-  }catch(e){console.error(e);toast(t('uploadError'),true)}
-}
-
-async function deleteFile(f){
-  if(!currentUser)return;
-  if(!confirm(t('confirm')+'?'))return;
-  try{
-    if(f.storagePath){
-      try{await deleteObject(ref(storage,f.storagePath))}catch(_){}
-    }
-    await deleteDoc(doc(db,'users',currentUser.uid,'files',f.id));
-    files=files.filter(x=>x.id!==f.id);
-    renderAll();
-    toast(t('deleted'));
-  }catch(e){console.error(e);toast(t('uploadError'),true)}
-}
-
-async function clearAll(){
-  if(!currentUser)return;
-  try{
-    for(const f of [...files]){
-      if(f.storagePath){try{await deleteObject(ref(storage,f.storagePath))}catch(_){}}
-      await deleteDoc(doc(db,'users',currentUser.uid,'files',f.id));
-    }
-    files=[];
-    renderAll();
-    toast(t('deletedAll'));
-  }catch(e){console.error(e);toast(t('uploadError'),true)}
-}
-
-function exportList(){
-  if(!files.length){toast(t('noFilesToExport'));return}
-  const blob=new Blob([JSON.stringify(files.map(({url,storagePath,...f})=>f),null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eisen-files-list.json';a.click();
-  toast(t('exportDone'));
-}
-
-function chooseUpload(){
-  if(!currentUser){toast(t('loginRequired'),true);return}
-  if(isOverLimit()){
-    showUpgrade();
-    return;
-  }
-  $('#filePicker').click();
-}
-
-function bind(){
-  $$('[data-view]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.view)));
-  $$('[data-go]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.go)));
-  $('#uploadTop')?.addEventListener('click',chooseUpload);
-  $('#heroUpload')?.addEventListener('click',chooseUpload);
-  $('#quickUpload')?.addEventListener('click',chooseUpload);
-  $('#emptyUpload')?.addEventListener('click',chooseUpload);
-  $('#emptyUpload2')?.addEventListener('click',chooseUpload);
-  $('#filesUpload')?.addEventListener('click',chooseUpload);
-  $('#chooseFiles')?.addEventListener('click',()=>$('#filePicker').click());
-  $('#filePicker')?.addEventListener('change',e=>uploadFiles(e.target.files));
-  $('#quickFolder')?.addEventListener('click',newFolder);
-  $('#newFolderBtn')?.addEventListener('click',newFolder);
-  $('#globalSearch')?.addEventListener('input',()=>{const q=$('#globalSearch').value;$('#fileSearch').value=q;go('files');renderAll()});
-  $('#fileSearch')?.addEventListener('input',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));
-  $('#typeFilter')?.addEventListener('change',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));
-  $('#settingsTop')?.addEventListener('click',()=>go('settings'));
-  $('#profileTop')?.addEventListener('click',()=>go('account'));
-  $('#languageSelect')?.addEventListener('change',e=>{language=e.target.value;localStorage.setItem('eisen_language',language);applyLanguage()});
-  const introToggle=$('#introToggle');
-  if(introToggle){introToggle.checked=localStorage.getItem('eisen_intro')!=='off';introToggle.onchange=e=>{localStorage.setItem('eisen_intro',e.target.checked?'on':'off');toast(t('introAgain'))}}
-  $('#signOutBtn')?.addEventListener('click',async()=>{
-    if(!confirm(t('signOutConfirm')))return;
-    try{await signOut(auth);toast(t('signOut'))}catch(e){console.error(e)}
-  });
-  $('#signInBtn')?.addEventListener('click',()=>{window.location.href='login.html'});
-  $('#exportBtn')?.addEventListener('click',exportList);
-  $('#clearFilesBtn')?.addEventListener('click',()=>{if(confirm(t('confirmClear')))clearAll()});
-  const dz=$('#dropzone');
-  if(dz){
-    ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));
-    ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));
-    dz.addEventListener('drop',e=>uploadFiles(e.dataTransfer.files));
-  }
-}
-
-async function init(){
-  // Start intro IMMEDIATELY — never hang
-  startIntro();
-  bind();
-  applyLanguage();
-
-  onAuthStateChanged(auth, async (user) => {
-    currentUser = user;
-    if(user){
-      profile = {
-        name: user.displayName || (user.email ? user.email.split('@')[0] : 'User'),
-        email: user.email || ''
-      };
-      await loadFiles();
-    }else{
-      profile = null;
-      files = [];
-      renderAll();
-    }
-  });
-}
-
-init();
+onAuthStateChanged(auth, (user) => {
+  applyQuotaFromUser(user);
+});
 </script>
+
 </body>
 </html>
