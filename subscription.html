@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#050916">
-<title>Alislamiah One Sub — Bingot</title>
+<title>Alislamiah One Sub — Eisen / Bingot</title>
 <style>
 :root{
   --bg:#050916;--panel:#0b1427;--line:#1b2c4b;--text:#f3f7ff;--muted:#91a4c4;
@@ -31,7 +31,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .wrap{max-width:720px;margin:0 auto;padding:22px clamp(14px,3vw,28px) 50px}
 .hero{text-align:center;padding:10px 0 22px}
 .hero h1{
-  font-size:clamp(26px,5vw,34px);font-weight:850;
+  font-size:clamp(24px,5vw,32px);font-weight:850;
   background:linear-gradient(90deg,#fff,#91c9ff,#a78bfa);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
@@ -76,8 +76,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .plan .head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .plan .medal{font-size:22px}
 .plan .name{font-size:20px;font-weight:850}
-.plan .storage{font-size:15px;color:var(--cyan);font-weight:700;margin:6px 0 12px}
-.plan .annual-note{font-size:12px;color:var(--muted);margin-bottom:14px}
+.plan .storage{font-size:14px;color:var(--cyan);font-weight:700;margin:6px 0 4px;line-height:1.5}
+.plan .gemalot{font-size:13px;color:#c4b5fd;margin-bottom:12px}
 
 .table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:14px}
 .table th,.table td{padding:11px 10px;border-bottom:1px solid #15233a;text-align:right}
@@ -132,19 +132,19 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <header class="header">
     <button class="back" id="backBtn" type="button" title="رجوع">←</button>
     <div>
-      <div class="title">Alislamiah One Sub</div>
-      <div class="sub">Bingot · مساحة تخزين سحابية</div>
+      <div class="title">أسعار اشتراكات Eisen الجديدة</div>
+      <div class="sub">Bingot + Gemalot · مساحة وتلخيص ملفات</div>
     </div>
   </header>
 
   <main class="wrap">
     <div class="hero">
-      <h1>Alislamiah One Sub</h1>
-      <p>محفظة واحدة · مدد مرنة · نظام إيكولوجي واحد</p>
+      <h1>☁️ أسعار اشتراكات Eisen الجديدة</h1>
+      <p>تخزين Bingot محلي · Gemalot يلخّص ويرتّب ملفاتك (مثل Gemini في Drive)</p>
     </div>
 
     <div class="status-card inactive" id="statusCard">
-      <div class="label">حالة اشتراكك في Bingot</div>
+      <div class="label">حالة اشتراكك</div>
       <div class="value" id="statusValue">جارٍ التحقق...</div>
       <div class="meta" id="statusMeta"></div>
     </div>
@@ -161,58 +161,83 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="section-title">اختر الباقة ومدة الاشتراك</div>
 
     <div class="plans">
-      <article class="plan" id="plan-plus" data-plan="plus" data-gb="12">
-        <div class="head"><span class="medal">🥉</span><div class="name">1. Bingot Plus</div></div>
+      <!-- 1 Plus -->
+      <article class="plan" data-plan="plus">
+        <div class="head"><span class="medal">🥉</span><div class="name">1. Eisen Plus</div></div>
         <div class="storage">سعة التخزين: 12 GB</div>
-        <div class="annual-note">السعر السنوي: 12 دولاراً فقط</div>
+        <div class="gemalot">50 رسالة Gemalot · تلخيص وترتيب الملفات</div>
         <table class="table" id="table-plus">
           <thead><tr><th>مدة الاشتراك</th><th>السعر</th></tr></thead>
           <tbody>
-            <tr data-months="3" data-price="2"><td>3 أشهر</td><td>2$</td></tr>
-            <tr data-months="6" data-price="4"><td>6 أشهر</td><td>4$</td></tr>
-            <tr data-months="9" data-price="8"><td>9 أشهر</td><td>8$</td></tr>
-            <tr data-months="12" data-price="12" class="selected"><td>عام كامل</td><td>12$</td></tr>
+            <tr data-months="3" data-price="1" data-days="90"><td>3 أشهر</td><td>1$</td></tr>
+            <tr data-months="6" data-price="2" data-days="180"><td>6 أشهر</td><td>2$</td></tr>
+            <tr data-months="9" data-price="4" data-days="270"><td>9 أشهر</td><td>4$</td></tr>
+            <tr data-months="12" data-price="8" data-days="365" class="selected"><td>عام كامل</td><td>8$</td></tr>
           </tbody>
         </table>
-        <div class="duration-hint" id="hint-plus">المحدد: عام كامل · 12$</div>
-        <button type="button" class="btn-buy" data-plan="plus">اشتراك الآن · $12</button>
+        <div class="duration-hint" id="hint-plus">المحدد: عام كامل · 8$</div>
+        <button type="button" class="btn-buy" data-plan="plus">اشتراك الآن · $8</button>
       </article>
 
-      <article class="plan featured" id="plan-pro" data-plan="pro" data-gb="24">
-        <div class="head"><span class="medal">🥈</span><div class="name">2. Bingot Pro</div></div>
-        <div class="storage">سعة التخزين: 24 GB</div>
-        <div class="annual-note">السعر السنوي: 30 دولاراً</div>
+      <!-- 2 Pro -->
+      <article class="plan featured" data-plan="pro">
+        <div class="head"><span class="medal">🥈</span><div class="name">2. Eisen Pro</div></div>
+        <div class="storage">سعة التخزين: 20 GB</div>
+        <div class="gemalot">50 رسالة Gemalot · تلخيص وترتيب الملفات</div>
         <table class="table" id="table-pro">
           <thead><tr><th>مدة الاشتراك</th><th>السعر</th></tr></thead>
           <tbody>
-            <tr data-months="2" data-price="3"><td>شهران</td><td>3$</td></tr>
-            <tr data-months="4" data-price="6"><td>4 أشهر</td><td>6$</td></tr>
-            <tr data-months="6" data-price="12"><td>6 أشهر</td><td>12$</td></tr>
-            <tr data-months="9" data-price="24"><td>9 أشهر</td><td>24$</td></tr>
-            <tr data-months="12" data-price="30" class="selected"><td>عام كامل</td><td>30$</td></tr>
+            <tr data-months="2" data-price="2" data-days="60"><td>شهران</td><td>2$</td></tr>
+            <tr data-months="4" data-price="4" data-days="120"><td>4 أشهر</td><td>4$</td></tr>
+            <tr data-months="6" data-price="8" data-days="180"><td>6 أشهر</td><td>8$</td></tr>
+            <tr data-months="8" data-price="16" data-days="240"><td>8 أشهر</td><td>16$</td></tr>
+            <tr data-months="10" data-price="20" data-days="300"><td>10 أشهر</td><td>20$</td></tr>
+            <tr data-months="12" data-price="32" data-days="365" class="selected"><td>عام كامل</td><td>32$</td></tr>
           </tbody>
         </table>
-        <div class="duration-hint" id="hint-pro">المحدد: عام كامل · 30$</div>
-        <button type="button" class="btn-buy" data-plan="pro">اشتراك الآن · $30</button>
+        <div class="duration-hint" id="hint-pro">المحدد: عام كامل · 32$</div>
+        <button type="button" class="btn-buy" data-plan="pro">اشتراك الآن · $32</button>
       </article>
 
-      <article class="plan" id="plan-extra" data-plan="extra" data-gb="48">
-        <div class="head"><span class="medal">💎</span><div class="name">3. Bingot Extra</div></div>
-        <div class="storage">سعة التخزين: 48 GB</div>
-        <div class="annual-note">السعر السنوي: 64 دولاراً</div>
+      <!-- 3 Extra -->
+      <article class="plan" data-plan="extra">
+        <div class="head"><span class="medal">💎</span><div class="name">3. Eisen Extra</div></div>
+        <div class="storage">سعة التخزين: 24 GB</div>
+        <div class="gemalot">50 رسالة Gemalot · تلخيص وترتيب الملفات</div>
         <table class="table" id="table-extra">
           <thead><tr><th>مدة الاشتراك</th><th>السعر</th></tr></thead>
           <tbody>
-            <tr data-months="1" data-price="2"><td>شهر واحد</td><td>2$</td></tr>
-            <tr data-months="2" data-price="4"><td>شهران</td><td>4$</td></tr>
-            <tr data-months="3" data-price="8"><td>3 أشهر</td><td>8$</td></tr>
-            <tr data-months="4" data-price="16"><td>4 أشهر</td><td>16$</td></tr>
-            <tr data-months="5" data-price="32"><td>5 أشهر</td><td>32$</td></tr>
-            <tr data-months="12" data-price="64" class="selected"><td>عام كامل</td><td>64$</td></tr>
+            <tr data-months="1" data-price="4" data-days="30"><td>شهر واحد</td><td>4$</td></tr>
+            <tr data-months="2" data-price="8" data-days="60"><td>شهران</td><td>8$</td></tr>
+            <tr data-months="3" data-price="16" data-days="90"><td>3 أشهر</td><td>16$</td></tr>
+            <tr data-months="4" data-price="32" data-days="120"><td>4 أشهر</td><td>32$</td></tr>
+            <tr data-months="5" data-price="40" data-days="150"><td>5 أشهر</td><td>40$</td></tr>
+            <tr data-months="12" data-price="48" data-days="365" class="selected"><td>عام كامل</td><td>48$</td></tr>
           </tbody>
         </table>
-        <div class="duration-hint" id="hint-extra">المحدد: عام كامل · 64$</div>
-        <button type="button" class="btn-buy" data-plan="extra">اشتراك الآن · $64</button>
+        <div class="duration-hint" id="hint-extra">المحدد: عام كامل · 48$</div>
+        <button type="button" class="btn-buy" data-plan="extra">اشتراك الآن · $48</button>
+      </article>
+
+      <!-- 4 Ultra -->
+      <article class="plan" data-plan="ultra">
+        <div class="head"><span class="medal">👑</span><div class="name">4. Eisen Ultra</div></div>
+        <div class="storage">سعة التخزين: 30 GB</div>
+        <div class="gemalot">100 رسالة Gemalot · تلخيص وترتيب الملفات</div>
+        <table class="table" id="table-ultra">
+          <thead><tr><th>مدة الاشتراك</th><th>السعر</th></tr></thead>
+          <tbody>
+            <tr data-months="0.25" data-price="8" data-days="7"><td>أسبوع واحد</td><td>8$</td></tr>
+            <tr data-months="1" data-price="16" data-days="30"><td>شهر واحد</td><td>16$</td></tr>
+            <tr data-months="2" data-price="32" data-days="60"><td>شهران</td><td>32$</td></tr>
+            <tr data-months="5.5" data-price="64" data-days="165"><td>أشهر ونصف 5</td><td>64$</td></tr>
+            <tr data-months="6" data-price="128" data-days="180"><td>6 أشهر</td><td>128$</td></tr>
+            <tr data-months="10" data-price="256" data-days="300"><td>10 أشهر</td><td>256$</td></tr>
+            <tr data-months="12" data-price="512" data-days="365" class="selected"><td>عام كامل</td><td>512$</td></tr>
+          </tbody>
+        </table>
+        <div class="duration-hint" id="hint-ultra">المحدد: عام كامل · 512$</div>
+        <button type="button" class="btn-buy" data-plan="ultra">اشتراك الآن · $512</button>
       </article>
     </div>
 
@@ -220,9 +245,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
     <div class="credit-note">
       <h3>Alislamiah Credit 💳</h3>
-      <p>يتم الدفع مباشرة من محفظتك في Alislamiah Credit. اختر المدة ثم اضغط «اشتراك الآن» ليُخصم المبلغ ويُفعَّل الاشتراك تلقائياً.</p>
-      <a class="settings" href="https://alislamiah.github.io/Alislamiah-AI/Settings" target="_blank" rel="noopener">الإعدادات · Alislamiah AI</a>
-      <a class="wallet" href="https://alislamiah.github.io/Alislamiah-Credit-card" target="_blank" rel="noopener">Alislamiah Credit Card</a>
+      <p>
+        يتم الدفع من محفظة Credit. كل باقة تشمل مساحة Bingot + وصول
+        <strong>Gemalot.html</strong> لتلخيص وترتيب ملفاتك داخل التخزين.
+      </p>
+      <a class="settings" href="https://alislamiah.github.io/Alislamiah-AI/Settings" target="_blank" rel="noopener">الإعدادات</a>
+      <a class="wallet" href="https://alislamiah.github.io/Alislamiah-Credit-card" target="_blank" rel="noopener">Credit Card</a>
     </div>
   </main>
 
@@ -251,15 +279,17 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const PLAN_META = {
-  plus:  { id: "plus",  name: "Bingot Plus",  gb: 12 },
-  pro:   { id: "pro",   name: "Bingot Pro",   gb: 24 },
-  extra: { id: "extra", name: "Bingot Extra", gb: 48 }
+  plus:  { id: "plus",  name: "Eisen Plus",  gb: 12, gemalotMessages: 50  },
+  pro:   { id: "pro",   name: "Eisen Pro",   gb: 20, gemalotMessages: 50  },
+  extra: { id: "extra", name: "Eisen Extra", gb: 24, gemalotMessages: 50  },
+  ultra: { id: "ultra", name: "Eisen Ultra", gb: 30, gemalotMessages: 100 }
 };
 
 const selected = {
-  plus:  { months: 12, price: 12 },
-  pro:   { months: 12, price: 30 },
-  extra: { months: 12, price: 64 }
+  plus:  { months: 12, price: 8,   days: 365 },
+  pro:   { months: 12, price: 32,  days: 365 },
+  extra: { months: 12, price: 48,  days: 365 },
+  ultra: { months: 12, price: 512, days: 365 }
 };
 
 let currentUser = null;
@@ -284,28 +314,34 @@ function showMsg(text, type) {
 function setButtonsDisabled(disabled) {
   document.querySelectorAll(".btn-buy").forEach((b) => (b.disabled = disabled));
 }
-function monthsLabel(m) {
+function monthsLabel(m, days) {
+  if (days === 7) return "أسبوع واحد";
   if (m === 1) return "شهر واحد";
   if (m === 2) return "شهران";
+  if (m === 5.5) return "5 أشهر ونصف";
   if (m === 12) return "عام كامل";
   return m + " أشهر";
 }
 function updateHint(planKey) {
   const s = selected[planKey];
   const el = $("#hint-" + planKey);
-  if (el && s) el.textContent = "المحدد: " + monthsLabel(s.months) + " · " + s.price + "$";
+  if (el && s) el.textContent = "المحدد: " + monthsLabel(s.months, s.days) + " · " + s.price + "$";
   const btn = document.querySelector('.btn-buy[data-plan="' + planKey + '"]');
   if (btn && s) btn.textContent = "اشتراك الآن · $" + s.price;
 }
 function bindTables() {
-  ["plus", "pro", "extra"].forEach((planKey) => {
+  Object.keys(PLAN_META).forEach((planKey) => {
     const table = $("#table-" + planKey);
     if (!table) return;
     table.querySelectorAll("tbody tr").forEach((tr) => {
       tr.addEventListener("click", () => {
         table.querySelectorAll("tr").forEach((r) => r.classList.remove("selected"));
         tr.classList.add("selected");
-        selected[planKey] = { months: Number(tr.dataset.months), price: Number(tr.dataset.price) };
+        selected[planKey] = {
+          months: Number(tr.dataset.months),
+          price: Number(tr.dataset.price),
+          days: Number(tr.dataset.days)
+        };
         updateHint(planKey);
       });
     });
@@ -325,16 +361,18 @@ function renderStatus() {
   }
   if (!currentSub || !currentSub.plan) {
     card.className = "status-card inactive";
-    value.textContent = "لا يوجد اشتراك نشط — الخطة المجانية 8 GB";
-    meta.textContent = "اختر باقة ومدة من الأسفل للترقية.";
+    value.textContent = "لا يوجد اشتراك نشط — مجاني 8 GB";
+    meta.textContent = "اختر باقة من الأسفل. Gemalot لتلخيص الملفات ضمن الباقة.";
     return;
   }
   const plan = PLAN_META[currentSub.plan] || { name: currentSub.planName || currentSub.plan, gb: currentSub.storageGB };
   const exp = currentSub.expiresAt?.toDate ? currentSub.expiresAt.toDate() : (currentSub.expiresAt ? new Date(currentSub.expiresAt) : null);
-  const months = currentSub.months || null;
   card.className = "status-card active";
-  value.textContent = (plan.name || "Bingot") + " · " + (plan.gb || currentSub.storageGB || "?") + " GB";
-  meta.textContent = (months ? "المدة: " + monthsLabel(months) + " · " : "") + (exp ? "ينتهي: " + exp.toLocaleDateString("ar-SA") + " · " : "") + "الحالة: " + (currentSub.status || "active");
+  value.textContent = (plan.name || "Eisen") + " · " + (plan.gb || currentSub.storageGB || "?") + " GB";
+  meta.textContent =
+    (currentSub.gemalotMessages ? "Gemalot: " + currentSub.gemalotMessages + " رسالة · " : "") +
+    (exp ? "ينتهي: " + exp.toLocaleDateString("ar-SA") + " · " : "") +
+    "الحالة: " + (currentSub.status || "active");
 }
 async function loadAccount() {
   if (!currentUser) {
@@ -350,7 +388,6 @@ async function loadAccount() {
   } catch (e) {
     console.error(e);
     toast("تعذر قراءة المحفظة أو الاشتراك", "error");
-    showMsg("تعذر قراءة بيانات الحساب. تأكد من تسجيل الدخول.", "error");
     setButtonsDisabled(true);
   }
 }
@@ -360,45 +397,102 @@ async function subscribe(planKey) {
   if (!meta || !choice) return;
   if (!currentUser) {
     toast("سجّل الدخول أولاً", "error");
-    showMsg("يرجى تسجيل الدخول في Alislamiah AI ثم العودة لهذه الصفحة.", "error");
+    showMsg("يرجى تسجيل الدخول ثم العودة للاشتراك.", "error");
     return;
   }
-  const amount = choice.price, months = choice.months;
+  const amount = choice.price;
+  const days = choice.days || Math.round(choice.months * 30);
   setButtonsDisabled(true);
-  showMsg("جاري خصم $" + amount + " وتفعيل الاشتراك لمدة " + monthsLabel(months) + "...", "info");
+  showMsg("جاري خصم $" + amount + " وتفعيل " + meta.name + "...", "info");
   try {
     const result = await runTransaction(db, async (tx) => {
       const accountRef = doc(db, "accounts", currentUser.uid);
       const accountSnap = await tx.get(accountRef);
-      if (!accountSnap.exists()) throw new Error("لا توجد محفظة Alislamiah Credit. افتح Credit Card وأنشئ حساباً أولاً.");
+      if (!accountSnap.exists()) throw new Error("لا توجد محفظة Alislamiah Credit. أنشئ حساباً من Credit Card أولاً.");
       const account = accountSnap.data();
       const balance = Number(account.balance || 0);
       if (balance < amount) throw new Error("رصيد غير كافٍ. الرصيد: $" + balance.toFixed(2) + " — المطلوب: $" + amount);
-      tx.update(accountRef, { balance: Number((balance - amount).toFixed(2)), updatedAt: serverTimestamp() });
+
+      tx.update(accountRef, {
+        balance: Number((balance - amount).toFixed(2)),
+        updatedAt: serverTimestamp()
+      });
+
       const txRef = doc(collection(accountRef, "transactions"));
       tx.set(txRef, {
-        type: "expense", amount, currency: account.currency || "USD",
-        title: "Bingot — " + meta.name + " (" + monthsLabel(months) + ")",
-        plan: meta.id, product: "bingot", storageGB: meta.gb, months, createdAt: serverTimestamp()
+        type: "expense",
+        amount,
+        currency: account.currency || "USD",
+        title: "Eisen/Bingot — " + meta.name,
+        plan: meta.id,
+        product: "bingot",
+        storageGB: meta.gb,
+        gemalotMessages: meta.gemalotMessages,
+        days,
+        createdAt: serverTimestamp()
       });
-      const expiresAt = Timestamp.fromDate(new Date(Date.now() + months * 30 * 24 * 60 * 60 * 1000));
-      tx.set(doc(accountRef, "subscriptions", "bingot"), {
-        plan: meta.id, planName: meta.name, storageGB: meta.gb, price: amount, months,
-        status: "active", product: "bingot", purchasedAt: serverTimestamp(), expiresAt, updatedAt: serverTimestamp()
-      }, { merge: true });
+
+      const expiresAt = Timestamp.fromDate(new Date(Date.now() + days * 24 * 60 * 60 * 1000));
+      const subPayload = {
+        plan: meta.id,
+        planName: meta.name,
+        storageGB: meta.gb,
+        gemalotMessages: meta.gemalotMessages,
+        price: amount,
+        days,
+        months: choice.months,
+        status: "active",
+        product: "bingot",
+        purchasedAt: serverTimestamp(),
+        expiresAt,
+        updatedAt: serverTimestamp()
+      };
+
+      // Bingot storage quota
+      tx.set(doc(accountRef, "subscriptions", "bingot"), subPayload, { merge: true });
       tx.set(doc(db, "users", currentUser.uid, "meta", "bingot"), {
-        plan: meta.id, planName: meta.name, storageGB: meta.gb, months,
-        status: "active", expiresAt, updatedAt: serverTimestamp()
+        plan: meta.id,
+        planName: meta.name,
+        storageGB: meta.gb,
+        gemalotMessages: meta.gemalotMessages,
+        status: "active",
+        expiresAt,
+        updatedAt: serverTimestamp()
       }, { merge: true });
-      return { transactionId: txRef.id, storageGB: meta.gb, planName: meta.name, months };
+
+      // Gemalot.html access (file summarize/organize) — same subscription window
+      tx.set(doc(accountRef, "subscriptions", "gemalot"), {
+        plan: meta.id,
+        planName: meta.name + " · Gemalot",
+        status: "active",
+        messages: meta.gemalotMessages,
+        product: "gemalot",
+        source: "eisen_bundle",
+        purchasedAt: serverTimestamp(),
+        expiresAt,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      tx.set(doc(db, "users", currentUser.uid, "meta", "gemalot"), {
+        plan: meta.id,
+        status: "active",
+        messages: meta.gemalotMessages,
+        source: "eisen_bundle",
+        expiresAt,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      return { transactionId: txRef.id, planName: meta.name, storageGB: meta.gb };
     });
-    showMsg("✓ تم تفعيل " + result.planName + " (" + result.storageGB + " GB) لمدة " + monthsLabel(result.months) + ". رقم العملية: " + result.transactionId, "success");
-    toast("تم تفعيل الاشتراك بنجاح", "success");
+
+    showMsg("✓ تم تفعيل " + result.planName + " (" + result.storageGB + " GB) + Gemalot. رقم العملية: " + result.transactionId, "success");
+    toast("تم تفعيل الاشتراك", "success");
     await loadAccount();
   } catch (e) {
     console.error(e);
     const msg = e.message || "فشل الاشتراك";
-    showMsg(msg, "error"); toast(msg, "error"); setButtonsDisabled(false);
+    showMsg(msg, "error");
+    toast(msg, "error");
+    setButtonsDisabled(false);
   }
 }
 
@@ -410,10 +504,11 @@ onAuthStateChanged(auth, async (user) => {
   if (!user) {
     currentBalance = null; currentSub = null;
     renderBalance(); renderStatus(); setButtonsDisabled(true);
-    showMsg("سجّل الدخول من Alislamiah AI لاستخدام المحفظة والاشتراك.", "info");
+    showMsg("سجّل الدخول لاستخدام المحفظة والاشتراك.", "info");
     return;
   }
-  showMsg(""); await loadAccount();
+  showMsg("");
+  await loadAccount();
 });
 </script>
 </body>

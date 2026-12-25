@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050916">
+<title>Gemalot · في Bingot</title>
+<style>
+:root{
+  --bg:#050916;--panel:#0b1427;--line:#1b2c4b;--text:#f3f7ff;--muted:#91a4c4;
+  --blue:#3984ff;--cyan:#22d3ee;--purple:#a855f7;--green:#35d399;--gold:#fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% -20%,#1a1040 0,transparent 42%),radial-gradient(ellipse at 80% 0%,#102753 0,transparent 40%),var(--bg)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+.top{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
+  padding:12px clamp(12px,3vw,28px);background:#050916e8;backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.back,.icon{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--line);
+  background:#0c1830;color:#d9e8ff;display:grid;place-items:center;text-decoration:none;
+}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.brand .logo{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#6366f1,#a855f7);font-size:18px;
+  box-shadow:0 0 18px #8b5cf655;
+}
+.brand h1{font-size:16px;font-weight:800}
+.brand p{font-size:11px;color:var(--muted)}
+.pill{
+  font-size:11px;padding:6px 10px;border-radius:999px;border:1px solid #5b4a9a;
+  background:#1a1240;color:#e9d5ff;white-space:nowrap;
+}
+
+.layout{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  gap:18px;padding:18px clamp(12px,3vw,28px) 40px;
+}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+.card{
+  background:linear-gradient(145deg,#0d192d,#091222);
+  border:1px solid var(--line);border-radius:18px;padding:16px;
+}
+.card h2{font-size:15px;margin-bottom:10px}
+.card .hint{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.55}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.btn{
+  border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;color:#fff;
+  background:linear-gradient(135deg,#6366f1,#a855f7);
+}
+.btn.secondary{background:#12213b;border:1px solid var(--line);color:#dbe7ff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:#c5d4ec}
+.btn.danger{background:#3f1520;border:1px solid #7f2d44;color:#fecdd3}
+
+.search{
+  width:100%;background:#071020;border:1px solid var(--line);border-radius:12px;
+  color:var(--text);padding:11px 12px;margin-bottom:12px;outline:none;
+}
+.search:focus{border-color:#7c5cff}
+
+.file-list{display:grid;gap:8px;max-height:min(58vh,560px);overflow:auto;padding-right:2px}
+.file-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
+  border:1px solid #1b2b48;background:#0a1528;cursor:pointer;transition:.15s;
+}
+.file-item:hover{border-color:#3a5f94}
+.file-item.selected{border-color:#8b5cf6;background:#1a1340;box-shadow:0 0 0 1px #8b5cf633}
+.file-item .ico{font-size:22px;width:34px;text-align:center}
+.file-item .meta{min-width:0;flex:1}
+.file-item .name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-item .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.file-item input{accent-color:#a855f7;width:16px;height:16px}
+
+.empty{
+  text-align:center;padding:28px 12px;color:var(--muted);border:1px dashed #2a3b5b;border-radius:14px;
+}
+
+.chat{
+  display:flex;flex-direction:column;min-height:min(70vh,640px);
+}
+.messages{
+  flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;
+  padding:4px 2px 12px;max-height:min(52vh,480px);
+}
+.bubble{
+  max-width:95%;padding:12px 14px;border-radius:16px;font-size:13px;line-height:1.65;
+  white-space:pre-wrap;word-break:break-word;
+}
+.bubble.ai{
+  align-self:flex-start;background:#14102a;border:1px solid #3b2f6b;color:#ede9fe;
+}
+.bubble.user{
+  align-self:flex-end;background:#0f2744;border:1px solid #2a4570;color:#e0f2fe;
+}
+.bubble .tag{display:inline-block;font-size:10px;color:#a78bfa;margin-bottom:6px;font-weight:700}
+
+.composer{
+  display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);
+}
+.composer textarea{
+  flex:1;min-height:48px;max-height:120px;resize:vertical;
+  background:#071020;border:1px solid var(--line);border-radius:14px;
+  color:var(--text);padding:12px;outline:none;
+}
+.composer textarea:focus{border-color:#7c5cff}
+
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.quick button{
+  border:1px solid #3b2f6b;background:#160f33;color:#ddd6fe;
+  border-radius:999px;padding:7px 11px;font-size:12px;
+}
+
+.gate{
+  min-height:70vh;display:grid;place-items:center;padding:24px;
+}
+.gate .box{
+  max-width:420px;width:100%;text-align:center;
+  background:linear-gradient(145deg,#0d192d,#091222);
+  border:1px solid var(--line);border-radius:20px;padding:28px 22px;
+}
+.gate h2{margin-bottom:8px}
+.gate p{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:16px}
+
+.toast-wrap{position:fixed;bottom:18px;left:16px;z-index:99;display:grid;gap:8px}
+.toast{
+  background:#132541;border:1px solid #2b4b78;color:#eff6ff;
+  border-radius:12px;padding:11px 14px;font-size:13px;max-width:90vw;
+}
+.toast.err{border-color:#8b3d53;color:#fecdd3}
+</style>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="index.html" title="العودة لـ Bingot">←</a>
+    <div class="brand">
+      <div class="logo">✦</div>
+      <div>
+        <h1>Gemalot في Bingot</h1>
+        <p>يلخّص ويرتّب ملفاتك — مثل Gemini في Drive</p>
+      </div>
+    </div>
+    <div class="pill" id="quotaPill">—</div>
+  </header>
+
+  <div id="gate" class="gate" hidden>
+    <div class="box">
+      <div style="font-size:36px;margin-bottom:10px">✦</div>
+      <h2 id="gateTitle">التحقق من الاشتراك…</h2>
+      <p id="gateText">جاري التحقق من صلاحية Gemalot.</p>
+      <button class="btn" type="button" id="gateBtn" hidden>صفحة الاشتراك</button>
+      <a class="btn secondary" href="index.html" style="display:inline-block;margin-top:10px;text-decoration:none">العودة لـ Bingot</a>
+    </div>
+  </div>
+
+  <div id="app" class="layout" hidden>
+    <section class="card">
+      <h2>ملفات Bingot</h2>
+      <p class="hint">اختر ملفاً أو أكثر ثم اطلب من Gemalot التلخيص أو الاقتراح أو التصنيف. الملفات تُقرأ من التخزين المحلي (IndexedDB).</p>
+      <input class="search" id="search" placeholder="بحث في أسماء الملفات…">
+      <div class="tools">
+        <button class="btn secondary" type="button" id="selectAll">تحديد الكل</button>
+        <button class="btn ghost" type="button" id="clearSel">إلغاء التحديد</button>
+        <button class="btn secondary" type="button" id="refresh">تحديث القائمة</button>
+      </div>
+      <div class="file-list" id="fileList"></div>
+    </section>
+
+    <section class="card chat">
+      <h2>مساعد الملفات</h2>
+      <p class="hint">اسأل عن الملفات المحددة: تلخيص، تصنيف، اقتراح مجلدات، أو تقرير سريع.</p>
+      <div class="messages" id="messages"></div>
+      <div class="quick">
+        <button type="button" data-q="لخّص الملفات المحددة باختصار واضح">تلخيص</button>
+        <button type="button" data-q="صنّف الملفات حسب النوع والاستخدام واقترح مجلدات">ترتيب واقتراح مجلدات</button>
+        <button type="button" data-q="ما أبرز الملفات الكبيرة أو التي تحتاج مراجعة؟">المهم أولاً</button>
+        <button type="button" data-q="أعطني جدولاً منظماً بأسماء الملفات ونوعها وحجمها">جدول منظم</button>
+      </div>
+      <div class="composer">
+        <textarea id="prompt" rows="2" placeholder="مثال: لخّص هذه الملفات واقترح أسماء مجلدات…"></textarea>
+        <button class="btn" type="button" id="send">إرسال</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-wrap" id="toasts"></div>
+
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+  authDomain: "alislamiah-ai-34202.firebaseapp.com",
+  projectId: "alislamiah-ai-34202",
+  storageBucket: "alislamiah-ai-34202.firebasestorage.app",
+  messagingSenderId: "683051452829",
+  appId: "1:683051452829:web:e96e40422c7f31e563c774",
+  measurementId: "G-LFQLND010S"
+};
+
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const fdb = getFirestore(app);
+
+const DB_NAME = "eisen_cloud_storage_db_v1";
+const STORE = "files";
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+let currentUser = null;
+let subInfo = null; // { messages, used, expiresAt, plan }
+let files = [];
+let selected = new Set();
+
+function toast(msg, err) {
+  const el = document.createElement("div");
+  el.className = "toast" + (err ? " err" : "");
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function fmtBytes(n) {
+  n = Number(n) || 0;
+  const u = ["B", "KB", "MB", "GB"];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return n.toFixed(i ? 1 : 0) + " " + u[i];
+}
+
+function iconFor(f) {
+  if (f.kind === "folder") return "📁";
+  const t = (f.type || "").toLowerCase();
+  if (t.startsWith("image/")) return "🖼️";
+  if (t.startsWith("video/")) return "🎬";
+  if (t.startsWith("audio/")) return "🎵";
+  if (t.includes("pdf")) return "📄";
+  if (t.includes("sheet") || t.includes("excel") || /\.xlsx?$/i.test(f.name || "")) return "📊";
+  if (t.includes("word") || t.includes("text") || /\.(txt|md|doc|docx)$/i.test(f.name || "")) return "📝";
+  return "📎";
+}
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains(STORE)) {
+        const s = d.createObjectStore(STORE, { keyPath: "id" });
+        s.createIndex("createdAt", "createdAt");
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGetAll(db) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readonly");
+    const req = tx.objectStore(STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function loadFiles() {
+  try {
+    const db = await openDB();
+    const all = await dbGetAll(db);
+    files = (all || [])
+      .filter(f => f && f.kind !== "folder")
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    renderFiles();
+  } catch (e) {
+    console.error(e);
+    files = [];
+    $("#fileList").innerHTML = `<div class="empty">تعذر قراءة ملفات Bingot من هذا المتصفح.<br><small>${e.message || e}</small></div>`;
+  }
+}
+
+function renderFiles() {
+  const q = ($("#search").value || "").trim().toLowerCase();
+  const list = files.filter(f => !q || (f.name || "").toLowerCase().includes(q));
+  const box = $("#fileList");
+  if (!list.length) {
+    box.innerHTML = `<div class="empty">لا توجد ملفات${q ? " مطابقة" : " في Bingot بعد"}.<br>ارفع ملفات من الصفحة الرئيسية ثم ارجع هنا.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(f => {
+    const id = f.id;
+    const checked = selected.has(id) ? "checked" : "";
+    const cls = selected.has(id) ? "selected" : "";
+    const when = f.createdAt ? new Date(f.createdAt).toLocaleDateString("ar") : "—";
+    return `<label class="file-item ${cls}" data-id="${id}">
+      <input type="checkbox" data-id="${id}" ${checked}>
+      <span class="ico">${iconFor(f)}</span>
+      <span class="meta">
+        <div class="name" title="${(f.name || "").replace(/"/g, "&quot;")}">${escapeHtml(f.name || "بدون اسم")}</div>
+        <div class="sub">${fmtBytes(f.size)} · ${escapeHtml(f.type || "ملف")} · ${when}</div>
+      </span>
+    </label>`;
+  }).join("");
+
+  box.querySelectorAll(".file-item").forEach(el => {
+    el.addEventListener("click", (e) => {
+      if (e.target.tagName === "INPUT") return;
+      const id = el.getAttribute("data-id");
+      const inp = el.querySelector("input");
+      inp.checked = !inp.checked;
+      toggleSel(id, inp.checked);
+    });
+  });
+  box.querySelectorAll("input[type=checkbox]").forEach(inp => {
+    inp.addEventListener("change", () => toggleSel(inp.getAttribute("data-id"), inp.checked));
+  });
+}
+
+function toggleSel(id, on) {
+  if (on) selected.add(id); else selected.delete(id);
+  renderFiles();
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function selectedFiles() {
+  return files.filter(f => selected.has(f.id));
+}
+
+function pushMsg(role, text) {
+  const box = $("#messages");
+  const div = document.createElement("div");
+  div.className = "bubble " + (role === "user" ? "user" : "ai");
+  div.innerHTML = `<div class="tag">${role === "user" ? "أنت" : "Gemalot"}</div>${escapeHtml(text)}`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function readTextPreview(fileRec, maxChars = 4000) {
+  try {
+    if (!fileRec.blob) return null;
+    const type = (fileRec.type || "").toLowerCase();
+    const name = fileRec.name || "";
+    const isText =
+      type.startsWith("text/") ||
+      type.includes("json") ||
+      type.includes("markdown") ||
+      /\.(txt|md|csv|json|log|html|htm|js|css|xml)$/i.test(name);
+    if (!isText) return null;
+    const text = await fileRec.blob.text();
+    return text.slice(0, maxChars);
+  } catch {
+    return null;
+  }
+}
+
+function categorize(f) {
+  const t = (f.type || "").toLowerCase();
+  const n = (f.name || "").toLowerCase();
+  if (t.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg)$/i.test(n)) return "صور";
+  if (t.startsWith("video/") || /\.(mp4|mov|mkv|webm)$/i.test(n)) return "فيديو";
+  if (t.startsWith("audio/") || /\.(mp3|wav|m4a)$/i.test(n)) return "صوت";
+  if (t.includes("pdf") || n.endsWith(".pdf")) return "مستندات PDF";
+  if (/\.(xlsx?|csv|ods)$/i.test(n) || t.includes("sheet")) return "جداول";
+  if (/\.(docx?|txt|md|rtf)$/i.test(n) || t.startsWith("text/")) return "نصوص";
+  if (/\.(zip|rar|7z)$/i.test(n)) return "أرشيف";
+  return "أخرى";
+}
+
+function buildLocalAnswer(question, picks) {
+  if (!picks.length) {
+    return "لم يتم تحديد أي ملفات.\nحدد ملفاً أو أكثر من القائمة اليمنى ثم أعد السؤال.\n\nأنا أعمل داخل Bingot مثل Gemini في Drive: أقرأ ملفاتك المحلية وأقترح تلخيصاً وترتيباً.";
+  }
+
+  const totalSize = picks.reduce((s, f) => s + (Number(f.size) || 0), 0);
+  const byCat = {};
+  picks.forEach(f => {
+    const c = categorize(f);
+    byCat[c] = byCat[c] || [];
+    byCat[c].push(f);
+  });
+
+  const q = (question || "").toLowerCase();
+  const wantTable = /جدول|table|نظم|منظم/.test(q);
+  const wantOrg = /مجلد|رتّب|رتب|صنّف|تنظيم|organize|folder/.test(q);
+  const wantImportant = /مهم|كبير|مراجعة|priority|large/.test(q);
+  const wantSummary = /لخّص|تلخيص|summary|ماذا|ما هي|اشرح/.test(q) || (!wantTable && !wantOrg && !wantImportant);
+
+  let out = [];
+
+  out.push(`📁 تحليل ${picks.length} ملف · الحجم الإجمالي ${fmtBytes(totalSize)}`);
+  out.push("");
+
+  if (wantOrg || wantSummary) {
+    out.push("اقتراح مجلدات (حسب النوع):");
+    Object.keys(byCat).sort().forEach(cat => {
+      out.push(`• ${cat}/  — ${byCat[cat].length} ملف`);
+      byCat[cat].slice(0, 6).forEach(f => out.push(`   - ${f.name}`));
+      if (byCat[cat].length > 6) out.push(`   - … و ${byCat[cat].length - 6} أخرى`);
+    });
+    out.push("");
+  }
+
+  if (wantImportant || wantSummary) {
+    const largest = [...picks].sort((a, b) => (b.size || 0) - (a.size || 0)).slice(0, 5);
+    out.push("الأبرز للمراجعة (الأكبر حجماً):");
+    largest.forEach((f, i) => out.push(`${i + 1}. ${f.name} — ${fmtBytes(f.size)} — ${categorize(f)}`));
+    out.push("");
+  }
+
+  if (wantTable || wantSummary) {
+    out.push("جدول سريع:");
+    out.push("الاسم | النوع | الحجم");
+    out.push("—".repeat(28));
+    picks.slice(0, 25).forEach(f => {
+      out.push(`${f.name} | ${categorize(f)} | ${fmtBytes(f.size)}`);
+    });
+    if (picks.length > 25) out.push(`… و ${picks.length - 25} ملف إضافي`);
+    out.push("");
+  }
+
+  // Text previews for text-like files (Drive-like insight)
+  return (async () => {
+    const textFiles = [];
+    for (const f of picks.slice(0, 5)) {
+      const preview = await readTextPreview(f, 1200);
+      if (preview) textFiles.push({ name: f.name, preview });
+    }
+    if (textFiles.length) {
+      out.push("مقتطفات من ملفات نصية قابلة للقراءة:");
+      textFiles.forEach(tf => {
+        const snippet = tf.preview.replace(/\s+/g, " ").trim().slice(0, 280);
+        out.push(`• ${tf.name}:`);
+        out.push(`  "${snippet}${tf.preview.length > 280 ? "…" : ""}"`);
+      });
+      out.push("");
+    }
+
+    out.push("نصيحة: يمكنك إنشاء مجلدات في Bingot بنفس الأسماء المقترحة أعلاه لترتيب الأرشيف.");
+    if (wantSummary) {
+      out.push("طلبك فُهم كتلخيص/نظرة عامة. حدّد سؤالاً أدق إن أردت التركيز على نوع واحد فقط (مثل الصور أو PDF).");
+    }
+    return out.join("\n");
+  })();
+}
+
+async function consumeMessage() {
+  if (!currentUser || !subInfo) return false;
+  const limit = Number(subInfo.messages) || 50;
+  const used = Number(subInfo.used) || 0;
+  if (used >= limit) {
+    toast("انتهت رسائل Gemalot في باقتك", true);
+    return false;
+  }
+  const next = used + 1;
+  subInfo.used = next;
+  updateQuotaPill();
+  try {
+    await setDoc(doc(fdb, "users", currentUser.uid, "meta", "gemalot"), {
+      usedMessages: next,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  } catch (e) {
+    console.warn("quota write", e);
+  }
+  return true;
+}
+
+function updateQuotaPill() {
+  if (!subInfo) {
+    $("#quotaPill").textContent = "بدون اشتراك";
+    return;
+  }
+  const limit = Number(subInfo.messages) || 50;
+  const used = Number(subInfo.used) || 0;
+  $("#quotaPill").textContent = `رسائل: ${used}/${limit}`;
+}
+
+async function sendPrompt(text) {
+  const q = (text || "").trim();
+  if (!q) return;
+  const ok = await consumeMessage();
+  if (!ok) return;
+
+  pushMsg("user", q);
+  $("#prompt").value = "";
+  const picks = selectedFiles();
+  const thinking = document.createElement("div");
+  thinking.className = "bubble ai";
+  thinking.innerHTML = `<div class="tag">Gemalot</div>جاري تحليل الملفات…`;
+  $("#messages").appendChild(thinking);
+  $("#messages").scrollTop = $("#messages").scrollHeight;
+
+  try {
+    const answer = await buildLocalAnswer(q, picks);
+    thinking.remove();
+    pushMsg("ai", answer);
+  } catch (e) {
+    thinking.remove();
+    pushMsg("ai", "حدث خطأ أثناء التحليل: " + (e.message || e));
+  }
+}
+
+async function checkAccess(user) {
+  const gate = $("#gate");
+  const appEl = $("#app");
+  if (!user) {
+    appEl.hidden = true;
+    gate.hidden = false;
+    $("#gateTitle").textContent = "يلزم تسجيل الدخول";
+    $("#gateText").textContent = "سجّل الدخول من Alislamiah AI ثم افتح Gemalot من Bingot.";
+    $("#gateBtn").hidden = false;
+    $("#gateBtn").onclick = () => location.href = "subscription.html";
+    return false;
+  }
+
+  try {
+    let snap = await getDoc(doc(fdb, "users", user.uid, "meta", "gemalot"));
+    if (!snap.exists()) {
+      snap = await getDoc(doc(fdb, "accounts", user.uid, "subscriptions", "gemalot"));
+    }
+    if (!snap.exists()) {
+      // Fallback: active bingot eisen bundle also grants gemalot
+      const b = await getDoc(doc(fdb, "users", user.uid, "meta", "bingot"));
+      if (b.exists()) {
+        const d = b.data();
+        const status = (d.status || "active").toLowerCase();
+        const exp = d.expiresAt?.toDate ? d.expiresAt.toDate() : (d.expiresAt ? new Date(d.expiresAt) : null);
+        const valid = status === "active" && (!exp || exp.getTime() > Date.now());
+        if (valid) {
+          subInfo = {
+            messages: Number(d.gemalotMessages) || 50,
+            used: 0,
+            plan: d.planName || d.plan || "Eisen"
+          };
+          // still try usedMessages from gemalot meta if any
+        }
+      }
+    } else {
+      const d = snap.data();
+      const status = (d.status || "active").toLowerCase();
+      const exp = d.expiresAt?.toDate ? d.expiresAt.toDate() : (d.expiresAt ? new Date(d.expiresAt) : null);
+      const valid = status === "active" && (!exp || exp.getTime() > Date.now());
+      if (!valid) {
+        appEl.hidden = true;
+        gate.hidden = false;
+        $("#gateTitle").textContent = "انتهى اشتراك Gemalot";
+        $("#gateText").textContent = "جدّد باقة Eisen من صفحة الاشتراك لمتابعة تلخيص وترتيب الملفات.";
+        $("#gateBtn").hidden = false;
+        $("#gateBtn").onclick = () => location.href = "subscription.html";
+        return false;
+      }
+      subInfo = {
+        messages: Number(d.messages || d.gemalotMessages) || 50,
+        used: Number(d.usedMessages) || 0,
+        plan: d.planName || d.plan || "Gemalot"
+      };
+    }
+
+    if (!subInfo) {
+      appEl.hidden = true;
+      gate.hidden = false;
+      $("#gateTitle").textContent = "Gemalot ضمن اشتراك Eisen";
+      $("#gateText").textContent = "لا يوجد اشتراك نشط. اشترك في إحدى باقات Eisen لفتح تلخيص وترتيب الملفات.";
+      $("#gateBtn").hidden = false;
+      $("#gateBtn").onclick = () => location.href = "subscription.html";
+      return false;
+    }
+
+    // merge used count from meta if only had bingot fallback
+    try {
+      const m = await getDoc(doc(fdb, "users", user.uid, "meta", "gemalot"));
+      if (m.exists() && m.data().usedMessages != null) {
+        subInfo.used = Number(m.data().usedMessages) || subInfo.used || 0;
+      }
+      if (m.exists() && m.data().messages) {
+        subInfo.messages = Number(m.data().messages) || subInfo.messages;
+      }
+    } catch {}
+
+    gate.hidden = true;
+    appEl.hidden = false;
+    updateQuotaPill();
+    return true;
+  } catch (e) {
+    console.error(e);
+    appEl.hidden = true;
+    gate.hidden = false;
+    $("#gateTitle").textContent = "تعذر التحقق";
+    $("#gateText").textContent = e.message || String(e);
+    $("#gateBtn").hidden = false;
+    $("#gateBtn").onclick = () => location.href = "subscription.html";
+    return false;
+  }
+}
+
+// Events
+$("#search").addEventListener("input", renderFiles);
+$("#selectAll").onclick = () => { files.forEach(f => selected.add(f.id)); renderFiles(); };
+$("#clearSel").onclick = () => { selected.clear(); renderFiles(); };
+$("#refresh").onclick = () => loadFiles();
+$("#send").onclick = () => sendPrompt($("#prompt").value);
+$("#prompt").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendPrompt($("#prompt").value);
+  }
+});
+$$(".quick button").forEach(b => b.addEventListener("click", () => sendPrompt(b.getAttribute("data-q"))));
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  const ok = await checkAccess(user);
+  if (ok) {
+    await loadFiles();
+    if (!$("#messages").children.length) {
+      pushMsg("ai", "مرحباً — أنا Gemalot داخل Bingot.\n\nمثل Gemini في Google Drive:\n• اختر ملفاتك من القائمة\n• اطلب تلخيصاً أو تصنيفاً أو اقتراح مجلدات\n• أقرأ الملفات النصية محلياً وأقترح تنظيماً لباقي الأنواع\n\nابدأ بتحديد ملفات ثم اضغط «تلخيص» أو اكتب طلبك.");
+    }
+  }
+});
+</script>
+</body>
+</html>
