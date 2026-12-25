@@ -91,7 +91,7 @@
   </div>
   <label class="searchbox"><span>⌕</span><input id="globalSearch" class="field" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث عن ملف أو مجلد..." aria-label="Search files"></label>
   <div class="top-actions">
-    <a class="icon-btn ai-top-btn" href="https://Alislamiah.github.io/Gemalot/" title="Gemalot AI" aria-label="Gemalot AI" style="display:grid;place-items:center;text-decoration:none;color:#ffe17b;border:1px solid #7859d6;background:linear-gradient(135deg,#183a71,#48216e);box-shadow:0 0 16px #8c5bff33">✦</a>
+    <a class="icon-btn ai-top-btn" href="Gemalot.html" title="Gemalot AI" aria-label="Gemalot AI" style="display:grid;place-items:center;text-decoration:none;color:#ffe17b;border:1px solid #7859d6;background:linear-gradient(135deg,#183a71,#48216e);box-shadow:0 0 16px #8c5bff33">✦</a>
     <button class="icon-btn hide-mobile" id="uploadTop" title="Upload">↑</button>
     <button class="icon-btn" id="settingsTop" title="Settings">⚙</button>
     <button class="icon-btn" id="profileTop" title="Account">◉</button>
@@ -106,7 +106,7 @@
     <div class="side-sep"></div>
     <button class="navbtn" data-view="settings"><span class="ni">⚙</span><span data-i18n="settings">الإعدادات</span></button>
     <button class="navbtn" data-view="account"><span class="ni">◉</span><span data-i18n="account">الحساب</span></button>
-    <a class="navbtn ai-navbtn" href="https://Alislamiah.github.io/Gemalot/" style="text-decoration:none"><span class="ai-star">✦</span><span>نجمة الذكاء الاصطناعي · Gemalot</span></a>
+    <a class="navbtn ai-navbtn" href="Gemalot.html" style="text-decoration:none"><span class="ai-star">✦</span><span>نجمة الذكاء الاصطناعي · Gemalot</span></a>
     <div class="side-sep"></div>
     <div class="storage-mini"><div class="row"><strong data-i18n="storage">مساحة التخزين</strong><span class="grow"></span><span class="small muted" id="sidePct">0%</span></div><div class="line"><i id="sideBar"></i></div><div class="small muted"><span id="sideUsed">0 B</span> / <span id="sideTotal">8 GB</span></div></div>
   </aside>
@@ -146,6 +146,21 @@
 
     <section class="view" id="view-settings">
       <div class="section-head"><div><h2 data-i18n="settings">الإعدادات</h2><p data-i18n="settingsSubtitle">إدارة تفضيلات التطبيق</p></div></div>
+      <a href="subscription.html" id="upgradeEisenBanner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;margin-bottom:16px;padding:16px 18px;border-radius:18px;border:1px solid #5b4a9a88;background:linear-gradient(120deg,#1a1340,#12213b 55%,#0f2744);color:#fff;box-shadow:0 10px 30px #5b21b622">
+        <div style="min-width:0">
+          <div style="font-weight:850;font-size:15px">Upgrade to Eisen Subscriptions</div>
+          <div style="font-size:12px;color:#c4b5fd;margin-top:4px" id="upgradeEisenSub">مساحة أكبر · Gemalot لتلخيص الملفات · ادفع من Credit</div>
+        </div>
+        <span style="font-size:20px;opacity:.9">↗</span>
+      </a>
+      <div class="panel" style="margin-bottom:14px">
+        <h3>اشتراكك الحالي</h3>
+        <p class="sub" id="planStatusLine">الخطة المجانية · 8 GB</p>
+        <div class="settings-row" style="border:0;padding-bottom:0">
+          <div><strong>حد المساحة</strong><small id="planQuotaLine">8 GB</small></div>
+          <a class="btn primary" href="subscription.html" style="text-decoration:none">ترقية Eisen</a>
+        </div>
+      </div>
       <div class="panel"><h3 data-i18n="appearance">المظهر واللغة</h3><p class="sub" data-i18n="appearanceSub">اختر اللغة التي تناسبك.</p>
         <div class="settings-row"><div><strong data-i18n="language">لغة التطبيق</strong><small data-i18n="languageSub">تغيير لغة الواجهة بالكامل</small></div><select id="languageSelect" class="field"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div>
         <div class="settings-row"><div><strong data-i18n="introSetting">شاشة الترحيب</strong><small data-i18n="introSettingSub">عرض الحركة عند فتح الصفحة</small></div><label class="row"><input type="checkbox" id="introToggle" checked><span data-i18n="enabled">مفعّلة</span></label></div>
@@ -172,7 +187,7 @@
   <button data-view="recent"><span>◷</span><b data-i18n="recent">الأخيرة</b></button>
   <button data-view="starred"><span>☆</span><b data-i18n="starred">المفضلة</b></button>
   <button data-view="settings"><span>⚙</span><b data-i18n="settings">الإعدادات</b></button>
-  <a href="https://Alislamiah.github.io/Gemalot/" aria-label="Gemalot AI" style="border:0;background:transparent;color:#f7d96a;display:grid;gap:3px;justify-items:center;text-decoration:none;font-size:10px;padding:5px 4px;min-width:0"><span style="font-size:21px;text-shadow:0 0 12px #a76cff">✦</span><b>Gemalot AI</b></a>
+  <a href="Gemalot.html" aria-label="Gemalot AI" style="border:0;background:transparent;color:#f7d96a;display:grid;gap:3px;justify-items:center;text-decoration:none;font-size:10px;padding:5px 4px;min-width:0"><span style="font-size:21px;text-shadow:0 0 12px #a76cff">✦</span><b>Gemalot AI</b></a>
 </nav>
 </div>
 <input type="file" id="filePicker" multiple hidden>
@@ -194,6 +209,18 @@ window.__setBingotQuota = function(gb, name){
   currentPlanGB = Number(gb) || FREE_GB;
   currentPlanName = name || 'Free';
   DEFAULT_QUOTA = currentPlanGB * 1024 * 1024 * 1024;
+  try{
+    const planLine = document.getElementById('planStatusLine');
+    const quotaLine = document.getElementById('planQuotaLine');
+    const upSub = document.getElementById('upgradeEisenSub');
+    if(planLine) planLine.textContent = (currentPlanName === 'Free' || currentPlanGB <= FREE_GB)
+      ? ('الخطة المجانية · ' + currentPlanGB + ' GB')
+      : (currentPlanName + ' · ' + currentPlanGB + ' GB');
+    if(quotaLine) quotaLine.textContent = currentPlanGB + ' GB';
+    if(upSub) upSub.textContent = currentPlanGB > FREE_GB
+      ? ('نشط: ' + currentPlanName + ' · يمكنك الترقية لباقة أعلى')
+      : 'مساحة أكبر · Gemalot لتلخيص الملفات · ادفع من Credit';
+  }catch(e){}
   try{ renderAll(); }catch(e){}
 };
 
@@ -248,7 +275,7 @@ function startIntro(){
   if(!enabled){leave();return}
   setTimeout(leave,5000); // 5 seconds — never hang
 }
-function bind(){ $$('[data-view]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.view)));$$('[data-go]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.go)));$('#uploadTop').onclick=chooseUpload;$('#heroUpload').onclick=chooseUpload;$('#quickUpload').onclick=chooseUpload;$('#emptyUpload').onclick=chooseUpload;$('#emptyUpload2').onclick=chooseUpload;$('#filesUpload').onclick=chooseUpload;$('#chooseFiles').onclick=()=>$('#filePicker').click();$('#filePicker').addEventListener('change',e=>uploadFiles(e.target.files));$('#quickFolder').onclick=newFolder;$('#newFolderBtn').onclick=newFolder;$('#globalSearch').addEventListener('input',searchGlobal);$('#fileSearch').addEventListener('input',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#typeFilter').addEventListener('change',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#settingsTop').onclick=()=>go('settings');$('#profileTop').onclick=()=>go('account');$('#languageSelect').onchange=e=>{language=e.target.value;localStorage.setItem('eisen_language',language);applyLanguage()};$('#introToggle').checked=localStorage.getItem('eisen_intro')!=='off';$('#introToggle').onchange=e=>{localStorage.setItem('eisen_intro',e.target.checked?'on':'off');toast(t('introAgain'))};$('#editAccountBtn').onclick=editProfile;$('#signInBtn').onclick=editProfile;$('#signOutBtn').onclick=()=>confirmDialog(t('signOut'),t('confirm')+'?',()=>{profile=null;localStorage.removeItem('eisen_profile_v1');renderAll();toast(t('signOut'))});$('#exportBtn').onclick=exportList;$('#clearFilesBtn').onclick=()=>confirmDialog(t('clearFiles'),t('confirmClear'),clearAll);$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});const dz=$('#dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>uploadFiles(e.dataTransfer.files))}
+function bind(){ $$('[data-view]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.view)));$$('[data-go]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.go)));$('#uploadTop').onclick=chooseUpload;$('#heroUpload').onclick=chooseUpload;$('#quickUpload').onclick=chooseUpload;$('#emptyUpload').onclick=chooseUpload;$('#emptyUpload2').onclick=chooseUpload;$('#filesUpload').onclick=chooseUpload;$('#chooseFiles').onclick=()=>$('#filePicker').click();$('#filePicker').addEventListener('change',e=>uploadFiles(e.target.files));$('#quickFolder').onclick=newFolder;$('#newFolderBtn').onclick=newFolder;$('#globalSearch').addEventListener('input',searchGlobal);$('#fileSearch').addEventListener('input',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#typeFilter').addEventListener('change',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#settingsTop').onclick=()=>go('settings');$('#profileTop').onclick=()=>go('account');$('#languageSelect').onchange=e=>{language=e.target.value;localStorage.setItem('eisen_language',language);applyLanguage()};$('#introToggle').checked=localStorage.getItem('eisen_intro')!=='off';$('#introToggle').onchange=e=>{localStorage.setItem('eisen_intro',e.target.checked?'on':'off');toast(t('introAgain'))};$('#editAccountBtn').onclick=editProfile;$('#signInBtn').onclick=()=>{location.href='https://alislamiah.github.io/Alislamiah-AI/'};$('#signOutBtn').onclick=()=>confirmDialog(t('signOut'),t('confirm')+'?',async()=>{try{if(window.__bingotSignOut)await window.__bingotSignOut()}catch(e){}profile=null;localStorage.removeItem('eisen_profile_v1');renderAll();toast(t('signOut'))});$('#exportBtn').onclick=exportList;$('#clearFilesBtn').onclick=()=>confirmDialog(t('clearFiles'),t('confirmClear'),clearAll);$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});const dz=$('#dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>uploadFiles(e.dataTransfer.files))}
 async function init(){
   startIntro(); // start immediately so welcome screen never hangs
   bind();
@@ -268,8 +295,8 @@ init();
 <script type="module">
 // Subscription quota only (files stay in IndexedDB — local)
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
@@ -284,6 +311,7 @@ const firebaseConfig = {
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const fdb = getFirestore(app);
+window.__bingotSignOut = () => signOut(auth);
 
 async function applyQuotaFromUser(user) {
   // default free
@@ -314,9 +342,87 @@ async function applyQuotaFromUser(user) {
   }
 }
 
+async function hasGemalotSub(user) {
+  if (!user) return false;
+  try {
+    let snap = await getDoc(doc(fdb, 'users', user.uid, 'meta', 'gemalot'));
+    if (!snap.exists()) {
+      snap = await getDoc(doc(fdb, 'accounts', user.uid, 'subscriptions', 'gemalot'));
+    }
+    if (!snap.exists()) return false;
+    const d = snap.data();
+    const status = (d.status || 'active').toLowerCase();
+    const exp = d.expiresAt?.toDate ? d.expiresAt.toDate() : (d.expiresAt ? new Date(d.expiresAt) : null);
+    return status === 'active' && (!exp || exp.getTime() > Date.now());
+  } catch (e) {
+    console.warn('gemalot sub check', e);
+    return false;
+  }
+}
+
+let currentAuthUser = null;
+async function syncFirebaseSession(user) {
+  currentAuthUser = user;
+  if (user) {
+    const name = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
+    const email = user.email || '';
+    // local profile for UI
+    try {
+      profile = { name, email, uid: user.uid, provider: (user.providerData[0] && user.providerData[0].providerId) || 'firebase' };
+      localStorage.setItem('eisen_profile_v1', JSON.stringify(profile));
+    } catch (e) {}
+    // session on Firestore
+    try {
+      await setDoc(doc(fdb, 'users', user.uid), {
+        name, email,
+        photoURL: user.photoURL || '',
+        provider: 'firebase',
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      await setDoc(doc(fdb, 'users', user.uid, 'meta', 'session'), {
+        lastLoginAt: serverTimestamp(),
+        name, email,
+        app: 'bingot',
+        provider: 'firebase'
+      }, { merge: true });
+    } catch (e) { console.warn('session write', e); }
+  } else {
+    // keep optional local guest profile; clear firebase-linked flags
+  }
+  try { if (typeof renderAll === 'function') renderAll(); } catch (e) {}
+  await applyQuotaFromUser(user);
+}
+
 onAuthStateChanged(auth, (user) => {
-  applyQuotaFromUser(user);
+  syncFirebaseSession(user);
 });
+
+async function openGemalot(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  const ok = await hasGemalotSub(currentAuthUser);
+  if (ok) {
+    location.href = 'Gemalot.html';
+    return;
+  }
+  // No active Gemalot subscription
+  alert('Gemalot AI يتطلب اشتراكاً نشطاً. سيتم نقلك لصفحة الاشتراك.');
+  location.href = 'https://alislamiah.github.io/Gemalot/subscription';
+}
+
+// Bind all Gemalot / AI entry points
+function bindGemalotLinks() {
+  document.querySelectorAll('a[href="Gemalot.html"], a.ai-navbtn, a.ai-top-btn, a[aria-label="Gemalot AI"]').forEach(a => {
+    a.setAttribute('href', 'Gemalot.html');
+    a.addEventListener('click', openGemalot);
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bindGemalotLinks);
+} else {
+  bindGemalotLinks();
+}
+// Also bind after short delay in case UI renders late
+setTimeout(bindGemalotLinks, 800);
 </script>
 
 </body>
