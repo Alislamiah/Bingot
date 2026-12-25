@@ -175,9 +175,9 @@
     </section>
 
     <section class="view" id="view-account">
-      <div class="section-head"><div><h2 data-i18n="account">الحساب</h2><p data-i18n="accountSubtitle">معلومات الملف الشخصي</p></div></div>
-      <div class="panel"><div class="account-avatar" id="accountAvatar">E</div><h3 id="accountName">Eisen User</h3><p class="sub" id="accountEmail">—</p><button class="btn primary" id="editAccountBtn" data-i18n="editProfile">تعديل الملف الشخصي</button></div>
-      <div class="panel"><h3 data-i18n="accountAccess">الوصول إلى الحساب</h3><p class="sub" data-i18n="accountAccessSub">أنشئ ملف تعريف للاحتفاظ باسمك داخل هذه التجربة.</p><div class="settings-row"><div><strong data-i18n="profileStatus">حالة الملف الشخصي</strong><small id="profileStatus" data-i18n="guestMode">لم يتم إعداد ملف شخصي</small></div><button class="btn" id="signInBtn" data-i18n="signIn">تسجيل الدخول</button></div><div class="settings-row"><div><strong data-i18n="privacy">الخصوصية</strong><small data-i18n="privacyText">لا تشارك جهازك أو بيانات الدخول مع الآخرين.</small></div><span>🛡️</span></div><button class="btn danger" id="signOutBtn" data-i18n="signOut">تسجيل الخروج</button></div>
+      <div class="section-head"><div><h2 data-i18n="account">الحساب</h2><p>معلومات الحساب</p></div></div>
+      <div class="panel hidden" id="accountInfo"><div class="account-avatar" id="accountAvatar">E</div><h3 id="accountName">—</h3><p class="sub" id="accountEmail">—</p></div>
+      <div class="panel" id="accountGuest"><p class="sub">سجل الدخول إلى حسابك لعرض المعلومات</p><button class="btn primary" id="signInBtn">تسجيل الدخول</button></div>
     </section>
   </main>
 </div>
@@ -245,7 +245,7 @@ function getFile(id){return files.find(f=>f.id===id)}
 function renderCard(f){const card=document.createElement('article');card.className='file-card'+(f.kind==='folder'?' file-folder':'');const preview=document.createElement('div');preview.className='file-preview';preview.textContent=emoji(f);if(f.type?.startsWith('image/')&&f.blob){const img=document.createElement('img');img.alt='';img.src=URL.createObjectURL(f.blob);preview.textContent='';preview.append(img);img.onload=()=>URL.revokeObjectURL(img.src)}card.append(preview);const name=document.createElement('div');name.className='file-name';name.title=f.name;name.textContent=f.name;card.append(name);const meta=document.createElement('div');meta.className='file-meta';meta.textContent=f.kind==='folder'?`${t('folder')} · ${new Date(f.createdAt).toLocaleDateString()}`:`${fmtBytes(f.size||0)} · ${new Date(f.createdAt).toLocaleDateString()}`;card.append(meta);const actions=document.createElement('div');actions.className='file-actions';if(f.kind!=='folder'){const dl=document.createElement('button');dl.className='btn';dl.textContent='↓';dl.title=t('download');dl.onclick=()=>downloadFile(f);actions.append(dl)}const star=document.createElement('button');star.className='btn';star.textContent=f.starred?'★':'☆';star.title=f.starred?t('unfavorite'):t('favorite');star.onclick=()=>toggleStar(f);actions.append(star);const del=document.createElement('button');del.className='btn ghost';del.textContent='⋯';del.title=t('delete');del.onclick=()=>showItemMenu(f);actions.append(del);card.append(actions);return card}
 function fillGrid(selector,arr,emptySelector,emptyMsg){const grid=$(selector);grid.replaceChildren();arr.forEach(f=>grid.append(renderCard(f)));if(emptySelector)$(emptySelector).classList.toggle('hidden',arr.length!==0);if(emptyMsg&&arr.length===0)$(emptySelector).querySelector('p')?.replaceChildren(document.createTextNode(emptyMsg))}
 function filteredFiles(){const q=($('#fileSearch')?.value||'').trim().toLowerCase(),type=$('#typeFilter')?.value||'all';return files.filter(f=>(!q||f.name.toLowerCase().includes(q))&&(type==='all'||typeOf(f)===type))}
-function renderAll(){const used=usedBytes(),pct=Math.min(100,used/DEFAULT_QUOTA*100),free=Math.max(0,DEFAULT_QUOTA-used);$('#statFiles').textContent=files.filter(f=>f.kind!=='folder').length;$('#statUsed').textContent=fmtBytes(used);$('#statFree').textContent=fmtBytes(free);$('#sideUsed').textContent=fmtBytes(used);$('#sideTotal').textContent=quotaText();$('#sidePct').textContent=Math.round(pct)+'%';$('#sideBar').style.width=pct+'%';$('#settingsUsed').textContent=fmtBytes(used);$('#settingsTotal').textContent=quotaText();$('#settingsProgress').style.width=pct+'%';const recent=files.slice(0,4);fillGrid('#recentGrid',recent,'#homeEmpty');fillGrid('#fileGrid',filteredFiles(),'#filesEmpty');fillGrid('#recentAll',files.slice(0,30),'#recentAllEmpty');fillGrid('#starGrid',files.filter(f=>f.starred),'#starEmpty');if(profile){$('#accountName').textContent=profile.name;$('#accountEmail').textContent=profile.email;$('#accountAvatar').textContent=(profile.name||'E').trim().slice(0,1).toUpperCase();$('#profileStatus').textContent=t('signedInAs')+': '+profile.name;$('#signInBtn').classList.add('hidden');$('#signOutBtn').classList.remove('hidden')}else{$('#accountName').textContent=t('guest');$('#accountEmail').textContent='—';$('#accountAvatar').textContent='E';$('#profileStatus').textContent=t('guestMode');$('#signInBtn').classList.remove('hidden');$('#signOutBtn').classList.add('hidden')}}
+function renderAll(){const used=usedBytes(),pct=Math.min(100,used/DEFAULT_QUOTA*100),free=Math.max(0,DEFAULT_QUOTA-used);$('#statFiles').textContent=files.filter(f=>f.kind!=='folder').length;$('#statUsed').textContent=fmtBytes(used);$('#statFree').textContent=fmtBytes(free);$('#sideUsed').textContent=fmtBytes(used);$('#sideTotal').textContent=quotaText();$('#sidePct').textContent=Math.round(pct)+'%';$('#sideBar').style.width=pct+'%';$('#settingsUsed').textContent=fmtBytes(used);$('#settingsTotal').textContent=quotaText();$('#settingsProgress').style.width=pct+'%';const recent=files.slice(0,4);fillGrid('#recentGrid',recent,'#homeEmpty');fillGrid('#fileGrid',filteredFiles(),'#filesEmpty');fillGrid('#recentAll',files.slice(0,30),'#recentAllEmpty');fillGrid('#starGrid',files.filter(f=>f.starred),'#starEmpty');if(profile){$('#accountInfo').classList.remove('hidden');$('#accountGuest').classList.add('hidden');$('#accountName').textContent=profile.name||'—';$('#accountEmail').textContent=profile.email||'—';const av=$('#accountAvatar');if(profile.photoURL){av.innerHTML='<img src="'+profile.photoURL+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">'}else{av.textContent=(profile.name||profile.email||'E').trim().slice(0,1).toUpperCase()}}else{$('#accountInfo').classList.add('hidden');$('#accountGuest').classList.remove('hidden')}}
 function go(view){currentView=view;$$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));$$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));if(view==='files')renderAll();window.scrollTo({top:0,behavior:'smooth'})}
 function chooseUpload(){if(currentView!=='files')go('files');$('#filePicker').click()}
 async function uploadFiles(list){for(const file of [...list]){const current=usedBytes();if(current+file.size>DEFAULT_QUOTA){
@@ -275,7 +275,7 @@ function startIntro(){
   if(!enabled){leave();return}
   setTimeout(leave,5000); // 5 seconds — never hang
 }
-function bind(){ $$('[data-view]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.view)));$$('[data-go]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.go)));$('#uploadTop').onclick=chooseUpload;$('#heroUpload').onclick=chooseUpload;$('#quickUpload').onclick=chooseUpload;$('#emptyUpload').onclick=chooseUpload;$('#emptyUpload2').onclick=chooseUpload;$('#filesUpload').onclick=chooseUpload;$('#chooseFiles').onclick=()=>$('#filePicker').click();$('#filePicker').addEventListener('change',e=>uploadFiles(e.target.files));$('#quickFolder').onclick=newFolder;$('#newFolderBtn').onclick=newFolder;$('#globalSearch').addEventListener('input',searchGlobal);$('#fileSearch').addEventListener('input',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#typeFilter').addEventListener('change',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#settingsTop').onclick=()=>go('settings');$('#profileTop').onclick=()=>go('account');$('#languageSelect').onchange=e=>{language=e.target.value;localStorage.setItem('eisen_language',language);applyLanguage()};$('#introToggle').checked=localStorage.getItem('eisen_intro')!=='off';$('#introToggle').onchange=e=>{localStorage.setItem('eisen_intro',e.target.checked?'on':'off');toast(t('introAgain'))};$('#editAccountBtn').onclick=editProfile;$('#signInBtn').onclick=()=>{location.href='https://alislamiah.github.io/Alislamiah-AI/'};$('#signOutBtn').onclick=()=>confirmDialog(t('signOut'),t('confirm')+'?',async()=>{try{if(window.__bingotSignOut)await window.__bingotSignOut()}catch(e){}profile=null;localStorage.removeItem('eisen_profile_v1');renderAll();toast(t('signOut'))});$('#exportBtn').onclick=exportList;$('#clearFilesBtn').onclick=()=>confirmDialog(t('clearFiles'),t('confirmClear'),clearAll);$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});const dz=$('#dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>uploadFiles(e.dataTransfer.files))}
+function bind(){ $$('[data-view]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.view)));$$('[data-go]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.go)));$('#uploadTop').onclick=chooseUpload;$('#heroUpload').onclick=chooseUpload;$('#quickUpload').onclick=chooseUpload;$('#emptyUpload').onclick=chooseUpload;$('#emptyUpload2').onclick=chooseUpload;$('#filesUpload').onclick=chooseUpload;$('#chooseFiles').onclick=()=>$('#filePicker').click();$('#filePicker').addEventListener('change',e=>uploadFiles(e.target.files));$('#quickFolder').onclick=newFolder;$('#newFolderBtn').onclick=newFolder;$('#globalSearch').addEventListener('input',searchGlobal);$('#fileSearch').addEventListener('input',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#typeFilter').addEventListener('change',()=>fillGrid('#fileGrid',filteredFiles(),'#filesEmpty'));$('#settingsTop').onclick=()=>go('settings');$('#profileTop').onclick=()=>go('account');$('#languageSelect').onchange=e=>{language=e.target.value;localStorage.setItem('eisen_language',language);applyLanguage()};$('#introToggle').checked=localStorage.getItem('eisen_intro')!=='off';$('#introToggle').onchange=e=>{localStorage.setItem('eisen_intro',e.target.checked?'on':'off');toast(t('introAgain'))};$('#signInBtn').onclick=()=>{location.href='login.html'};$('#exportBtn').onclick=exportList;$('#clearFilesBtn').onclick=()=>confirmDialog(t('clearFiles'),t('confirmClear'),clearAll);$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});const dz=$('#dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>uploadFiles(e.dataTransfer.files))}
 async function init(){
   startIntro(); // start immediately so welcome screen never hangs
   bind();
@@ -368,7 +368,7 @@ async function syncFirebaseSession(user) {
     const email = user.email || '';
     // local profile for UI
     try {
-      profile = { name, email, uid: user.uid, provider: (user.providerData[0] && user.providerData[0].providerId) || 'firebase' };
+      profile = { name, email, photoURL: user.photoURL || '', uid: user.uid, provider: (user.providerData[0] && user.providerData[0].providerId) || 'firebase' };
       localStorage.setItem('eisen_profile_v1', JSON.stringify(profile));
     } catch (e) {}
     // session on Firestore
@@ -387,7 +387,8 @@ async function syncFirebaseSession(user) {
       }, { merge: true });
     } catch (e) { console.warn('session write', e); }
   } else {
-    // keep optional local guest profile; clear firebase-linked flags
+    profile = null;
+    try { localStorage.removeItem('eisen_profile_v1'); } catch (e) {}
   }
   try { if (typeof renderAll === 'function') renderAll(); } catch (e) {}
   await applyQuotaFromUser(user);
@@ -405,14 +406,15 @@ async function openGemalot(e) {
     return;
   }
   // No active Gemalot subscription
-  alert('Gemalot AI يتطلب اشتراكاً نشطاً. سيتم نقلك لصفحة الاشتراك.');
-  location.href = 'https://alislamiah.github.io/Gemalot/subscription';
+  location.href = 'subscription.html';
 }
 
 // Bind all Gemalot / AI entry points
 function bindGemalotLinks() {
   document.querySelectorAll('a[href="Gemalot.html"], a.ai-navbtn, a.ai-top-btn, a[aria-label="Gemalot AI"]').forEach(a => {
     a.setAttribute('href', 'Gemalot.html');
+    if (a.dataset.gemalotBound) return;
+    a.dataset.gemalotBound = '1';
     a.addEventListener('click', openGemalot);
   });
 }
